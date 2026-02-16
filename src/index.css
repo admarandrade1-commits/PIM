@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* DISCOAZUL PIM - Design System 
+   Optimizado para Alta Densidad de Datos & Branding Corporativo
+*/
+
+@layer base {
+  :root {
+    /* --- MODO CLARO (Default) --- */
+    /* Fondo limpio (Gris azulado muy suave) para evitar fatiga visual */
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+
+    /* Tarjetas y Paneles (Blanco puro) */
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    /* BRANDING: AZUL DISCOAZUL */
+    /* HSL: 215deg, 100%, 45% */
+    --primary: 215 100% 45%;
+    --primary-foreground: 210 40% 98%; /* Texto blanco sobre botón azul */
+
+    /* Secundarios */
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%; /* Textos grises/placeholders */
+
+    --accent: 210 40% 93%; /* Hover en tablas */
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    /* Alertas */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* Bordes y Estructura */
+    --border: 214.3 31.8% 88%; /* Gris visible para separar columnas */
+    --input: 214.3 31.8% 88%;
+    --ring: 215 100% 45%; /* Foco azul */
+
+    --radius: 0.5rem;
+
+    /* Sidebar Específico */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 215 100% 45%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 210 40% 96.1%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 215 100% 45%;
+
+    /* Tokens de Estado PIM */
+    --success: 142 76% 36%; /* Verde Stock Alto */
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%; /* Naranja Stock Medio */
+    --warning-foreground: 0 0% 0%;
+    --info: 215 100% 45%; /* Azul Info */
+    --info-foreground: 0 0% 100%;
+
+    /* Niveles de Stock Visuales */
+    --stock-high: 142 76% 36%;
+    --stock-medium: 38 92% 50%;
+    --stock-low: 0 84% 60%; /* Rojo Stock Bajo */
+    --stock-none: 0 0% 60%; /* Gris Agotado */
+
+    /* Proveedores (Badges) */
+    --supplier-ingram: 217 91% 60%;
+    --supplier-techdata: 262 83% 58%;
+    --supplier-vip: 142 76% 36%;
+  }
+
+  .dark {
+    /* --- MODO OSCURO (Optimizado) --- */
+    /* Fondo Azul Marino Profundo (No negro puro) */
+    --background: 222.2 47% 11%;
+    --foreground: 210 40% 98%;
+
+    --card: 217 33% 17%; /* Tarjetas un poco más claras */
+    --card-foreground: 210 40% 98%;
+    --popover: 217 33% 17%;
+    --popover-foreground: 210 40% 98%;
+
+    /* Azul un poco más brillante para resaltar en oscuro */
+    --primary: 215 100% 55%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 22%; /* Hover más visible */
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 22%; /* Bordes sutiles */
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+
+    /* Sidebar Dark */
+    --sidebar-background: 222.2 47% 10%;
+    --sidebar-foreground: 210 40% 90%;
+    --sidebar-primary: 215 100% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 33% 17%;
+    --sidebar-accent-foreground: 210 40% 96%;
+    --sidebar-border: 217.2 32.6% 22%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+@layer utilities {
+  /* --- Utilidades PIM (Alta Densidad) --- */
+
+  /* Tabla compacta (Tipo Excel) */
+  .table-compact {
+    @apply text-sm w-full;
+  }
+
+  .table-compact th {
+    @apply px-2 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider bg-muted/50 text-left h-8 border-b;
+  }
+
+  .table-compact td {
+    @apply px-2 py-1.5 h-10 border-b border-border/50 align-middle whitespace-nowrap;
+  }
+
+  /* Fuente monoespaciada para SKUs, EANs y Precios */
+  .font-data {
+    font-family: "JetBrains Mono", "Fira Code", "Roboto Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* Celdas editables (Parecen inputs invisibles) */
+  .cell-editable {
+    @apply bg-transparent border border-transparent hover:border-border hover:bg-accent/50 focus-within:bg-background focus-within:border-primary focus-within:ring-1 focus-within:ring-primary rounded-sm transition-all cursor-text px-1;
+  }
+
+  /* Barra de stock visual */
+  .stock-bar {
+    @apply h-1.5 rounded-full transition-all bg-muted overflow-hidden relative;
+  }
+
+  /* Resaltado del Ganador de la Buy Box */
+  .winner-highlight {
+    @apply ring-2 ring-success bg-success/10 rounded-md;
+  }
+
+  /* Estados de filas */
+  .row-inactive {
+    @apply opacity-60 bg-muted/20;
+  }
+}
