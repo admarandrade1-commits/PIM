@@ -3,21 +3,21 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Badge } from '@/components/ui/badge';
-import { Ghost, Trash2, EyeOff, AlertTriangle, DollarSign, Package } from 'lucide-react';
-import { mockProducts } from '@/data/mockProducts';
+import { Ghost, EyeOff, AlertTriangle, DollarSign, Package, Loader2 } from 'lucide-react';
+import { useProducts } from '@/hooks/useProducts';
 import { toast } from 'sonner';
 
 export default function ZombiProductsPage() {
-  const sixMonthsAgo = new Date('2025-08-10'); // relative to current date 2026-02-10
+  const { data: allProducts = [], isLoading } = useProducts();
+  const sixMonthsAgo = new Date('2025-08-10');
 
   const zombiProducts = useMemo(() =>
-    mockProducts.filter((p) => {
+    allProducts.filter((p) => {
       const lastSale = new Date(p.lastSaleDate);
       const lastVisit = new Date(p.lastVisitDate);
       return lastSale < sixMonthsAgo && lastVisit < sixMonthsAgo;
     }),
-  []);
+  [allProducts]);
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
@@ -38,7 +38,19 @@ export default function ZombiProductsPage() {
   };
 
   const totalRetainedCost = zombiProducts.reduce((sum, p) => sum + p.costPrice * p.stock, 0);
-  const catalogPercent = ((zombiProducts.length / mockProducts.length) * 100).toFixed(1);
+  const catalogPercent = allProducts.length > 0
+    ? ((zombiProducts.length / allProducts.length) * 100).toFixed(1)
+    : '0.0';
+
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center h-full">
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
@@ -54,7 +66,6 @@ export default function ZombiProductsPage() {
         </div>
 
         <div className="flex-1 overflow-auto p-4 space-y-4">
-          {/* Summary Cards */}
           <div className="grid grid-cols-3 gap-4">
             <Card>
               <CardContent className="p-4 flex items-center gap-3">
@@ -73,7 +84,7 @@ export default function ZombiProductsPage() {
                   <DollarSign className="w-5 h-5 text-warning" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold font-data">{totalRetainedCost.toLocaleString('es-ES')}€</p>
+                  <p className="text-2xl font-bold font-data">{totalRetainedCost.toLocaleString('es-ES')}&euro;</p>
                   <p className="text-xs text-muted-foreground">Coste retenido</p>
                 </div>
               </CardContent>
@@ -91,7 +102,6 @@ export default function ZombiProductsPage() {
             </Card>
           </div>
 
-          {/* Actions */}
           {selected.size > 0 && (
             <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg border border-border">
               <span className="text-sm font-medium">{selected.size} seleccionados</span>
@@ -106,7 +116,6 @@ export default function ZombiProductsPage() {
             </div>
           )}
 
-          {/* Table */}
           <div className="rounded-lg border border-border overflow-hidden">
             <table className="table-compact">
               <thead>
@@ -126,7 +135,7 @@ export default function ZombiProductsPage() {
                 {zombiProducts.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="text-center py-10 text-muted-foreground">
-                      🎉 ¡No hay productos zombi! Tu catálogo está sano.
+                      No hay productos zombi. Tu catálogo está sano.
                     </td>
                   </tr>
                 ) : (
@@ -138,7 +147,7 @@ export default function ZombiProductsPage() {
                       <td className="text-xs">{p.lastSaleDate}</td>
                       <td className="text-xs">{p.lastVisitDate}</td>
                       <td className="font-data text-xs">{p.stock}</td>
-                      <td className="font-data text-xs font-semibold">{(p.costPrice * p.stock).toLocaleString('es-ES')}€</td>
+                      <td className="font-data text-xs font-semibold">{(p.costPrice * p.stock).toLocaleString('es-ES')}&euro;</td>
                     </tr>
                   ))
                 )}

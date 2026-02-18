@@ -1,5 +1,17 @@
 # PIM Smartcommerce
 
+## PARA LEVANTARLO
+
+```
+npm run db:up
+npm run server:build
+npm run server:up
+npm run build
+npm run dev:all
+```
+
+192.168.1.180:8081
+
 ## Project info
 
 Product Information Management system.

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutGrid,
-  Package,
   Upload,
   Settings,
   ChevronLeft,
@@ -35,7 +34,6 @@ const navSections: NavSection[] = [
   {
     items: [
       { title: 'Catálogo', url: '/', icon: LayoutGrid },
-      { title: 'Productos', url: '/productos', icon: Package },
     ],
   },
   {

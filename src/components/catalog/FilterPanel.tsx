@@ -3,18 +3,19 @@ import { ChevronRight, X, Filter } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { brands, categories, suppliers } from '@/data/mockProducts';
-import type { Supplier } from '@/data/mockProducts';
 
 interface FilterPanelProps {
   isOpen: boolean;
   onToggle: () => void;
   selectedBrands: string[];
   selectedCategories: string[];
-  selectedSuppliers: Supplier[];
+  selectedSuppliers: string[];
+  availableBrands: string[];
+  availableCategories: string[];
+  availableSuppliers: string[];
   onBrandChange: (brands: string[]) => void;
   onCategoryChange: (categories: string[]) => void;
-  onSupplierChange: (suppliers: Supplier[]) => void;
+  onSupplierChange: (suppliers: string[]) => void;
   onClearAll: () => void;
 }
 
@@ -24,6 +25,9 @@ export function FilterPanel({
   selectedBrands,
   selectedCategories,
   selectedSuppliers,
+  availableBrands,
+  availableCategories,
+  availableSuppliers,
   onBrandChange,
   onCategoryChange,
   onSupplierChange,
@@ -59,7 +63,7 @@ export function FilterPanel({
     }
   };
 
-  const handleSupplierToggle = (supplier: Supplier) => {
+  const handleSupplierToggle = (supplier: string) => {
     if (selectedSuppliers.includes(supplier)) {
       onSupplierChange(selectedSuppliers.filter((s) => s !== supplier));
     } else {
@@ -91,7 +95,6 @@ export function FilterPanel({
 
   return (
     <aside className="w-64 border-l border-border bg-card flex flex-col h-full">
-      {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4" />
@@ -107,7 +110,6 @@ export function FilterPanel({
         </Button>
       </div>
 
-      {/* Clear All */}
       {totalFilters > 0 && (
         <div className="px-4 py-2 border-b border-border">
           <Button
@@ -121,9 +123,7 @@ export function FilterPanel({
         </div>
       )}
 
-      {/* Filter Sections */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {/* Brand Filter */}
         <FilterSection
           title="Marca"
           isExpanded={expandedSections.has('brand')}
@@ -131,7 +131,7 @@ export function FilterPanel({
           count={selectedBrands.length}
         >
           <div className="space-y-2 pt-2">
-            {brands.map((brand) => (
+            {availableBrands.map((brand) => (
               <label
                 key={brand}
                 className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
@@ -146,7 +146,6 @@ export function FilterPanel({
           </div>
         </FilterSection>
 
-        {/* Category Filter */}
         <FilterSection
           title="Categoría"
           isExpanded={expandedSections.has('category')}
@@ -154,7 +153,7 @@ export function FilterPanel({
           count={selectedCategories.length}
         >
           <div className="space-y-2 pt-2">
-            {categories.map((category) => (
+            {availableCategories.map((category) => (
               <label
                 key={category}
                 className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
@@ -169,7 +168,6 @@ export function FilterPanel({
           </div>
         </FilterSection>
 
-        {/* Supplier Filter */}
         <FilterSection
           title="Proveedor"
           isExpanded={expandedSections.has('supplier')}
@@ -177,7 +175,7 @@ export function FilterPanel({
           count={selectedSuppliers.length}
         >
           <div className="space-y-2 pt-2">
-            {suppliers.map((supplier) => (
+            {availableSuppliers.map((supplier) => (
               <label
                 key={supplier}
                 className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
