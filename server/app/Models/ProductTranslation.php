@@ -11,15 +11,25 @@ class ProductTranslation extends Model
 {
     protected $table = 'product_translations';
 
+    protected $primaryKey = ['product_id', 'locale'];
+
+    public $incrementing = false;
+
     public $timestamps = false;
 
     protected $fillable = [
         'product_id',
         'locale',
         'name',
-        'descripcion',
         'slug',
+        'description',
+        'short_description',
     ];
+
+    public function getKeyName(): string|array
+    {
+        return $this->primaryKey;
+    }
 
     public function product(): BelongsTo
     {

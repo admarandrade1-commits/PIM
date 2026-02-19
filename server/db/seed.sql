@@ -1,219 +1,763 @@
--- ============================================
--- SEED: attribute_definitions
--- ============================================
-INSERT INTO attribute_definitions (code, type, is_required, validation_rules) VALUES
-  ('ram_memory', 'text', true, '{"pattern": "^\\d+\\s?GB$"}'),
-  ('storage_capacity', 'text', true, '{"pattern": "^\\d+\\s?(GB|TB)"}'),
-  ('screen_size', 'text', false, '{"pattern": "^\\d+\\.?\\d*\""}'),
-  ('battery_capacity', 'text', false, '{"pattern": "^\\d+\\s?m?Ah$"}'),
-  ('weight_kg', 'number', false, '{"min": 0, "max": 50}'),
-  ('color', 'text', false, '{}'),
-  ('processor', 'text', false, '{}'),
-  ('gpu', 'text', false, '{}');
+-- ============================================================
+-- PIM Smartcommerce - Seed v2
+-- Migración de 20 productos al esquema de 14 tablas
+-- Orden de inserción respeta las FK
+-- ============================================================
 
--- ============================================
--- SEED: products (20 productos)
--- ============================================
+-- ============================================================
+-- 1. BRANDS  (15 marcas únicas extraídas de los productos)
+-- ============================================================
+INSERT INTO brands (id, name, slug, is_active) VALUES
+  (1,  'Samsung',   'samsung',   TRUE),
+  (2,  'Apple',     'apple',     TRUE),
+  (3,  'Lenovo',    'lenovo',    TRUE),
+  (4,  'HP',        'hp',        TRUE),
+  (5,  'Google',    'google',    TRUE),
+  (6,  'Dell',      'dell',      TRUE),
+  (7,  'Xiaomi',    'xiaomi',    TRUE),
+  (8,  'ASUS',      'asus',      TRUE),
+  (9,  'OnePlus',   'oneplus',   TRUE),
+  (10, 'Razer',     'razer',     TRUE),
+  (11, 'Sony',      'sony',      TRUE),
+  (12, 'Huawei',    'huawei',    TRUE),
+  (13, 'Acer',      'acer',      TRUE),
+  (14, 'Nothing',   'nothing',   TRUE),
+  (15, 'Microsoft', 'microsoft', TRUE);
 
--- 1: Samsung Galaxy S24 Ultra 256GB Negro
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(1, 'SM-S928B-256-BK', 'Samsung Galaxy S24 Ultra 256GB Negro', 'Ingram', 1089.00, 1399.00, 145, 'activo',
- '{"ean":"8806095373287","brand":"Samsung","category":"Smartphones","thumbnail":"/placeholder.svg","weight":0.23,"hasCompetitorLowerPrice":false,"lastSaleDate":"2026-02-09","lastVisitDate":"2026-02-10","warehouseStock":{"own":100,"crossdocking":45},"supplierPricing":[{"supplier":"Ingram","cost":1089,"stock":145,"deliveryDays":1,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1095,"stock":89,"deliveryDays":2,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1092,"stock":34,"deliveryDays":3,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"12GB","Almacenamiento":"256GB","Pantalla":"6.8\" Dynamic AMOLED","Procesador":"Snapdragon 8 Gen 3","Batería":"5000mAh"}}');
+-- ============================================================
+-- 2. ATTRIBUTE_DEFINITIONS
+-- ============================================================
+INSERT INTO attribute_definitions (id, code, name, type, options, is_variant, is_filterable, sort_order) VALUES
+  (1,  'storage',     '{"es":"Almacenamiento","en":"Storage","fr":"Stockage"}',         'select',
+       '[{"code":"128gb","name":{"es":"128 GB","en":"128 GB","fr":"128 Go"}},{"code":"256gb","name":{"es":"256 GB","en":"256 GB","fr":"256 Go"}},{"code":"512gb","name":{"es":"512 GB","en":"512 GB","fr":"512 Go"}},{"code":"1tb","name":{"es":"1 TB","en":"1 TB","fr":"1 To"}}]',
+       TRUE, TRUE, 10),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(1, 'es', 'Samsung Galaxy S24 Ultra', 'El smartphone más potente de Samsung con S Pen integrado y cámara de 200MP.', 'samsung-galaxy-s24-ultra'),
-(1, 'en', 'Samsung Galaxy S24 Ultra', 'Samsung''s most powerful smartphone with integrated S Pen and 200MP camera.', 'samsung-galaxy-s24-ultra'),
-(1, 'fr', 'Samsung Galaxy S24 Ultra', 'Le smartphone le plus puissant de Samsung avec S Pen intégré et caméra 200MP.', 'samsung-galaxy-s24-ultra');
+  (2,  'color',       '{"es":"Color","en":"Color","fr":"Couleur"}',                      'select',
+       '[{"code":"black","name":{"es":"Negro","en":"Black","fr":"Noir"}},{"code":"white","name":{"es":"Blanco","en":"White","fr":"Blanc"}},{"code":"silver","name":{"es":"Plata","en":"Silver","fr":"Argent"}},{"code":"titanium","name":{"es":"Titanio","en":"Titanium","fr":"Titane"}},{"code":"green","name":{"es":"Verde","en":"Green","fr":"Vert"}}]',
+       TRUE, TRUE, 20),
 
--- 2: iPhone 15 Pro 256GB Titanio Natural
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(2, 'IPHONE15PRO-256-TI', 'iPhone 15 Pro 256GB Titanio Natural', 'TechData', 1149.00, 1319.00, 67, 'activo',
- '{"ean":"194253401834","brand":"Apple","category":"Smartphones","thumbnail":"/placeholder.svg","weight":0.19,"hasCompetitorLowerPrice":true,"lastSaleDate":"2026-02-08","lastVisitDate":"2026-02-10","warehouseStock":{"own":50,"crossdocking":17},"supplierPricing":[{"supplier":"Ingram","cost":1145,"stock":45,"deliveryDays":2,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1149,"stock":67,"deliveryDays":1,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1142,"stock":12,"deliveryDays":4,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"8GB","Almacenamiento":"256GB","Pantalla":"6.1\" Super Retina XDR","Procesador":"A17 Pro","Batería":"3274mAh"}}');
+  (3,  'ram',         '{"es":"Memoria RAM","en":"RAM Memory","fr":"Mémoire RAM"}',        'select',
+       '[{"code":"8gb","name":{"es":"8 GB","en":"8 GB","fr":"8 Go"}},{"code":"12gb","name":{"es":"12 GB","en":"12 GB","fr":"12 Go"}},{"code":"16gb","name":{"es":"16 GB","en":"16 GB","fr":"16 Go"}},{"code":"18gb","name":{"es":"18 GB","en":"18 GB","fr":"18 Go"}},{"code":"32gb","name":{"es":"32 GB","en":"32 GB","fr":"32 Go"}}]',
+       FALSE, TRUE, 30),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(2, 'es', 'iPhone 15 Pro', 'Diseño de titanio, chip A17 Pro y el sistema de cámaras más avanzado de iPhone.', 'iphone-15-pro'),
-(2, 'en', 'iPhone 15 Pro', 'Titanium design, A17 Pro chip and iPhone''s most advanced camera system.', 'iphone-15-pro'),
-(2, 'fr', 'iPhone 15 Pro', 'Design en titane, puce A17 Pro et le système de caméras le plus avancé d''iPhone.', 'iphone-15-pro');
+  (4,  'screen_size', '{"es":"Tamaño de pantalla","en":"Screen size","fr":"Taille écran"}', 'text',
+       NULL,
+       FALSE, TRUE, 40),
 
--- 3: Lenovo ThinkPad X1 Carbon Gen 11
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(3, 'LNV-TP-X1C-G11', 'Lenovo ThinkPad X1 Carbon Gen 11', 'Ingram', 1589.00, 1899.00, 23, 'activo',
- '{"ean":"196802389544","brand":"Lenovo","category":"Laptops","thumbnail":"/placeholder.svg","weight":1.12,"hasCompetitorLowerPrice":false,"lastSaleDate":"2026-02-05","lastVisitDate":"2026-02-09","warehouseStock":{"own":15,"crossdocking":8},"supplierPricing":[{"supplier":"Ingram","cost":1589,"stock":23,"deliveryDays":2,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1599,"stock":15,"deliveryDays":3,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1595,"stock":8,"deliveryDays":5,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"16GB","Almacenamiento":"512GB SSD","Pantalla":"14\" 2.8K OLED","Procesador":"Intel Core i7-1365U","Batería":"57Wh"}}');
+  (5,  'battery',     '{"es":"Batería","en":"Battery","fr":"Batterie"}',                  'text',
+       NULL,
+       FALSE, FALSE, 50),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(3, 'es', 'ThinkPad X1 Carbon Gen 11', 'Ultrabook empresarial premium con pantalla OLED y hasta 15 horas de batería.', 'thinkpad-x1-carbon-gen-11'),
-(3, 'en', 'ThinkPad X1 Carbon Gen 11', 'Premium business ultrabook with OLED display and up to 15 hours battery.', 'thinkpad-x1-carbon-gen-11'),
-(3, 'fr', 'ThinkPad X1 Carbon Gen 11', 'Ultrabook professionnel premium avec écran OLED et jusqu''à 15h d''autonomie.', 'thinkpad-x1-carbon-gen-11');
+  (6,  'processor',   '{"es":"Procesador","en":"Processor","fr":"Processeur"}',           'text',
+       NULL,
+       FALSE, FALSE, 60),
 
--- 4: iPad Pro 12.9" M2 256GB WiFi
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(4, 'IPAD-PRO-12-M2-256', 'iPad Pro 12.9" M2 256GB WiFi', 'VIP', 1199.00, 1449.00, 8, 'activo',
- '{"ean":"194253265511","brand":"Apple","category":"Tablets","thumbnail":"/placeholder.svg","weight":0.68,"hasCompetitorLowerPrice":true,"lastSaleDate":"2026-01-20","lastVisitDate":"2026-02-07","warehouseStock":{"own":3,"crossdocking":5},"supplierPricing":[{"supplier":"Ingram","cost":1195,"stock":12,"deliveryDays":2,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1205,"stock":5,"deliveryDays":3,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1199,"stock":8,"deliveryDays":1,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"8GB","Almacenamiento":"256GB","Pantalla":"12.9\" Liquid Retina XDR","Procesador":"Apple M2","Batería":"40.88Wh"}}');
+  (7,  'gpu',         '{"es":"Tarjeta gráfica","en":"Graphics card","fr":"Carte graphique"}', 'text',
+       NULL,
+       FALSE, FALSE, 70),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(4, 'es', 'iPad Pro 12.9" M2', 'La tablet más potente de Apple con chip M2 y pantalla Liquid Retina XDR.', 'ipad-pro-129-m2'),
-(4, 'en', 'iPad Pro 12.9" M2', 'Apple''s most powerful tablet with M2 chip and Liquid Retina XDR display.', 'ipad-pro-129-m2'),
-(4, 'fr', 'iPad Pro 12.9" M2', 'La tablette la plus puissante d''Apple avec puce M2 et écran Liquid Retina XDR.', 'ipad-pro-129-m2');
+  (8,  'material',    '{"es":"Material","en":"Material","fr":"Matériau"}',                'select',
+       '[{"code":"aluminum","name":{"es":"Aluminio","en":"Aluminum","fr":"Aluminium"}},{"code":"titanium","name":{"es":"Titanio","en":"Titanium","fr":"Titane"}},{"code":"plastic","name":{"es":"Plástico","en":"Plastic","fr":"Plastique"}},{"code":"carbon","name":{"es":"Fibra de carbono","en":"Carbon fiber","fr":"Fibre de carbone"}}]',
+       FALSE, FALSE, 80),
 
--- 5: Samsung Galaxy Tab S9 Ultra 256GB
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(5, 'SM-TAB-S9U-256', 'Samsung Galaxy Tab S9 Ultra 256GB', 'TechData', 1099.00, 1299.00, 34, 'activo',
- '{"ean":"8806095073149","brand":"Samsung","category":"Tablets","thumbnail":"/placeholder.svg","weight":0.73,"hasCompetitorLowerPrice":false,"lastSaleDate":"2026-02-03","lastVisitDate":"2026-02-10","warehouseStock":{"own":20,"crossdocking":14},"supplierPricing":[{"supplier":"Ingram","cost":1105,"stock":22,"deliveryDays":2,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1099,"stock":34,"deliveryDays":1,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1110,"stock":15,"deliveryDays":3,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"12GB","Almacenamiento":"256GB","Pantalla":"14.6\" Dynamic AMOLED 2X","Procesador":"Snapdragon 8 Gen 2","Batería":"11200mAh"}}');
+  (9,  'size',        '{"es":"Talla","en":"Size","fr":"Taille"}',                         'select',
+       '[{"code":"xs","name":{"es":"XS","en":"XS","fr":"XS"}},{"code":"s","name":{"es":"S","en":"S","fr":"S"}},{"code":"m","name":{"es":"M","en":"M","fr":"M"}},{"code":"l","name":{"es":"L","en":"L","fr":"L"}},{"code":"xl","name":{"es":"XL","en":"XL","fr":"XL"}}]',
+       TRUE, TRUE, 90),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(5, 'es', 'Galaxy Tab S9 Ultra', 'Tablet Android premium con pantalla gigante de 14.6" y S Pen incluido.', 'galaxy-tab-s9-ultra'),
-(5, 'en', 'Galaxy Tab S9 Ultra', 'Premium Android tablet with giant 14.6" display and S Pen included.', 'galaxy-tab-s9-ultra'),
-(5, 'fr', 'Galaxy Tab S9 Ultra', 'Tablette Android premium avec écran géant de 14.6" et S Pen inclus.', 'galaxy-tab-s9-ultra');
+  (10, 'sport',       '{"es":"Deporte","en":"Sport","fr":"Sport"}',                       'select',
+       '[{"code":"running","name":{"es":"Running","en":"Running","fr":"Running"}},{"code":"cycling","name":{"es":"Ciclismo","en":"Cycling","fr":"Cyclisme"}},{"code":"fitness","name":{"es":"Fitness","en":"Fitness","fr":"Fitness"}}]',
+       FALSE, TRUE, 100),
 
--- 6: HP Spectre x360 14" 2-en-1
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(6, 'HP-SPECTRE-X360-14', 'HP Spectre x360 14" 2-en-1', 'Ingram', 1349.00, 1599.00, 0, 'inactivo',
- '{"ean":"196548723844","brand":"HP","category":"Laptops","thumbnail":"/placeholder.svg","weight":1.36,"hasCompetitorLowerPrice":false,"lastSaleDate":"2025-06-15","lastVisitDate":"2025-07-01","warehouseStock":{"own":0,"crossdocking":0},"supplierPricing":[{"supplier":"Ingram","cost":1349,"stock":0,"deliveryDays":7,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1355,"stock":0,"deliveryDays":10,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1360,"stock":0,"deliveryDays":14,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"16GB","Almacenamiento":"1TB SSD","Pantalla":"13.5\" 3K2K OLED","Procesador":"Intel Core i7-1355U","Batería":"66Wh"}}');
+  (11, 'gender',      '{"es":"Género","en":"Gender","fr":"Genre"}',                       'select',
+       '[{"code":"male","name":{"es":"Hombre","en":"Male","fr":"Homme"}},{"code":"female","name":{"es":"Mujer","en":"Female","fr":"Femme"}},{"code":"unisex","name":{"es":"Unisex","en":"Unisex","fr":"Unisex"}}]',
+       FALSE, TRUE, 110);
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(6, 'es', 'HP Spectre x360 14"', 'Convertible premium con diseño joya y pantalla OLED táctil.', 'hp-spectre-x360-14'),
-(6, 'en', 'HP Spectre x360 14"', 'Premium convertible with gem-cut design and OLED touchscreen.', 'hp-spectre-x360-14'),
-(6, 'fr', 'HP Spectre x360 14"', 'Convertible premium au design bijou et écran tactile OLED.', 'hp-spectre-x360-14');
+-- ============================================================
+-- 3. CATEGORIES  (4 categorías raíz)
+-- ============================================================
+INSERT INTO categories (id, parent_id, code, path, depth, sort_order, is_active) VALUES
+  (1, NULL, 'smartphones', 'smartphones',  0, 10, TRUE),
+  (2, NULL, 'laptops',     'laptops',      0, 20, TRUE),
+  (3, NULL, 'tablets',     'tablets',      0, 30, TRUE),
+  (4, NULL, 'monitores',   'monitores',    0, 40, TRUE);
 
--- 7: Google Pixel 8 Pro 256GB Obsidiana
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(7, 'PIXEL-8-PRO-256', 'Google Pixel 8 Pro 256GB Obsidiana', 'VIP', 899.00, 1099.00, 56, 'activo',
- '{"ean":"840244702014","brand":"Google","category":"Smartphones","thumbnail":"/placeholder.svg","weight":0.21,"hasCompetitorLowerPrice":false,"lastSaleDate":"2026-02-09","lastVisitDate":"2026-02-10","warehouseStock":{"own":40,"crossdocking":16},"supplierPricing":[{"supplier":"Ingram","cost":905,"stock":33,"deliveryDays":2,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":910,"stock":28,"deliveryDays":2,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":899,"stock":56,"deliveryDays":1,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"12GB","Almacenamiento":"256GB","Pantalla":"6.7\" LTPO OLED","Procesador":"Google Tensor G3","Batería":"5050mAh"}}');
+INSERT INTO category_translations (category_id, locale, name, slug) VALUES
+  -- Smartphones
+  (1, 'es', 'Smartphones',  'smartphones'),
+  (1, 'en', 'Smartphones',  'smartphones'),
+  (1, 'fr', 'Smartphones',  'smartphones'),
+  -- Laptops
+  (2, 'es', 'Portátiles',   'portatiles'),
+  (2, 'en', 'Laptops',      'laptops'),
+  (2, 'fr', 'Ordinateurs portables', 'ordinateurs-portables'),
+  -- Tablets
+  (3, 'es', 'Tablets',      'tablets'),
+  (3, 'en', 'Tablets',      'tablets'),
+  (3, 'fr', 'Tablettes',    'tablettes'),
+  -- Monitores
+  (4, 'es', 'Monitores',    'monitores'),
+  (4, 'en', 'Monitors',     'monitors'),
+  (4, 'fr', 'Moniteurs',    'moniteurs');
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(7, 'es', 'Google Pixel 8 Pro', 'El mejor teléfono de Google con IA avanzada y 7 años de actualizaciones.', 'google-pixel-8-pro'),
-(7, 'en', 'Google Pixel 8 Pro', 'Google''s best phone with advanced AI and 7 years of updates.', 'google-pixel-8-pro'),
-(7, 'fr', 'Google Pixel 8 Pro', 'Le meilleur téléphone de Google avec IA avancée et 7 ans de mises à jour.', 'google-pixel-8-pro');
+-- ============================================================
+-- 4. SUPPLIERS
+-- ============================================================
+-- Fiabilidades derivadas de los datos originales:
+--   Ingram:   onTimePercent=96, incidentRate=2.1,  rating=4.5  → reliability=0.96
+--   TechData: onTimePercent=91, incidentRate=4.3,  rating=3.8  → reliability=0.91
+--   VIP:      onTimePercent=78, incidentRate=8.5,  rating=3.0  → reliability=0.78
+INSERT INTO suppliers (id, code, name, api_type, reliability, is_active) VALUES
+  (1, 'ingram',   'Ingram',    'rest_json', 0.96, TRUE),
+  (2, 'techdata', 'TechData',  'rest_json', 0.91, TRUE),
+  (3, 'vip',      'VIP',       'csv',       0.78, TRUE);
 
--- 8: Dell XPS 15 9530 i7 RTX 4060
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(8, 'DELL-XPS-15-9530', 'Dell XPS 15 9530 i7 RTX 4060', 'TechData', 1799.00, 2199.00, 12, 'activo',
- '{"ean":"884116446729","brand":"Dell","category":"Laptops","thumbnail":"/placeholder.svg","weight":1.86,"hasCompetitorLowerPrice":true,"lastSaleDate":"2026-02-01","lastVisitDate":"2026-02-10","warehouseStock":{"own":8,"crossdocking":4},"supplierPricing":[{"supplier":"Ingram","cost":1785,"stock":8,"deliveryDays":3,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1799,"stock":12,"deliveryDays":2,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1810,"stock":5,"deliveryDays":4,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"32GB","Almacenamiento":"1TB SSD","Pantalla":"15.6\" 3.5K OLED","Procesador":"Intel Core i7-13700H","GPU":"NVIDIA RTX 4060"}}');
+-- ============================================================
+-- 5. PRODUCTS  (20 productos)
+-- Mapeo de estado: activo→active, inactivo→archived, borrador→draft, descatalogado→archived
+-- pricing_mode='auto' en todos (winner determinado por is_winner en supplier_offers)
+-- attributes extrae specs relevantes del JSONB original
+-- ============================================================
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(8, 'es', 'Dell XPS 15 9530', 'Laptop creator premium con gráfica dedicada RTX 4060 y pantalla OLED.', 'dell-xps-15-9530'),
-(8, 'en', 'Dell XPS 15 9530', 'Premium creator laptop with dedicated RTX 4060 graphics and OLED display.', 'dell-xps-15-9530'),
-(8, 'fr', 'Dell XPS 15 9530', 'Laptop creator premium avec GPU RTX 4060 et écran OLED.', 'dell-xps-15-9530');
+-- brand_id lookup:
+--   Samsung=1, Apple=2, Lenovo=3, HP=4, Google=5, Dell=6,
+--   Xiaomi=7, ASUS=8, OnePlus=9, Razer=10, Sony=11,
+--   Huawei=12, Acer=13, Nothing=14, Microsoft=15
 
--- 9: Xiaomi 14 Pro 512GB Negro
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(9, 'XIAOMI-14-PRO-512', 'Xiaomi 14 Pro 512GB Negro', 'Ingram', 799.00, 999.00, 89, 'activo',
- '{"ean":"6941812739013","brand":"Xiaomi","category":"Smartphones","thumbnail":"/placeholder.svg","weight":0.22,"hasCompetitorLowerPrice":false,"lastSaleDate":"2026-02-10","lastVisitDate":"2026-02-10","warehouseStock":{"own":60,"crossdocking":29},"supplierPricing":[{"supplier":"Ingram","cost":799,"stock":89,"deliveryDays":1,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":805,"stock":45,"deliveryDays":2,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":810,"stock":67,"deliveryDays":2,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"12GB","Almacenamiento":"512GB","Pantalla":"6.73\" LTPO AMOLED","Procesador":"Snapdragon 8 Gen 3","Batería":"4880mAh"}}');
+INSERT INTO products (id, brand_id, sku, attributes, pricing_mode, status) VALUES
+  -- 1: Samsung Galaxy S24 Ultra 256GB Negro
+  (1,  1,  'SM-S928B',
+   '{"ram":"12gb","storage":"256gb","processor":"Snapdragon 8 Gen 3","screen_size":"6.8","battery":"5000mAh"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(9, 'es', 'Xiaomi 14 Pro', 'Flagship con cámara Leica y carga ultrarrápida de 120W.', 'xiaomi-14-pro'),
-(9, 'en', 'Xiaomi 14 Pro', 'Flagship with Leica camera and 120W ultra-fast charging.', 'xiaomi-14-pro'),
-(9, 'fr', 'Xiaomi 14 Pro', 'Flagship avec caméra Leica et charge ultra-rapide 120W.', 'xiaomi-14-pro');
+  -- 2: iPhone 15 Pro 256GB Titanio Natural
+  (2,  2,  'IPHONE15PRO',
+   '{"ram":"8gb","storage":"256gb","processor":"A17 Pro","screen_size":"6.1","battery":"3274mAh","material":"titanium"}',
+   'auto', 'active'),
 
--- 10: ASUS ROG Flow Z13 Gaming Tablet
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(10, 'ASUS-ROG-FLOW-Z13', 'ASUS ROG Flow Z13 Gaming Tablet', 'VIP', 1499.00, 1849.00, 5, 'activo',
- '{"ean":"195553558549","brand":"ASUS","category":"Tablets","thumbnail":"/placeholder.svg","weight":1.18,"hasCompetitorLowerPrice":false,"lastSaleDate":"2026-01-15","lastVisitDate":"2026-02-05","warehouseStock":{"own":2,"crossdocking":3},"supplierPricing":[{"supplier":"Ingram","cost":1510,"stock":3,"deliveryDays":4,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1505,"stock":4,"deliveryDays":3,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1499,"stock":5,"deliveryDays":2,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"16GB","Almacenamiento":"512GB SSD","Pantalla":"13.4\" 4K 60Hz","Procesador":"Intel Core i9-13900H","GPU":"NVIDIA RTX 4060"}}');
+  -- 3: Lenovo ThinkPad X1 Carbon Gen 11
+  (3,  3,  'LNV-TP-X1C-G11',
+   '{"ram":"16gb","storage":"512gb","processor":"Intel Core i7-1365U","screen_size":"14","battery":"57Wh","material":"carbon"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(10, 'es', 'ASUS ROG Flow Z13', 'Tablet gaming 2-en-1 con potencia de portátil y GPU externa opcional.', 'asus-rog-flow-z13'),
-(10, 'en', 'ASUS ROG Flow Z13', '2-in-1 gaming tablet with laptop power and optional external GPU.', 'asus-rog-flow-z13'),
-(10, 'fr', 'ASUS ROG Flow Z13', 'Tablette gaming 2-en-1 avec puissance laptop et GPU externe optionnel.', 'asus-rog-flow-z13');
+  -- 4: iPad Pro 12.9" M2 256GB WiFi
+  (4,  2,  'IPAD-PRO-12-M2',
+   '{"ram":"8gb","storage":"256gb","processor":"Apple M2","screen_size":"12.9","battery":"40.88Wh"}',
+   'auto', 'active'),
 
--- 11: OnePlus 12 256GB Verde Silky
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(11, 'ONEPLUS-12-256-GR', 'OnePlus 12 256GB Verde Silky', 'TechData', 749.00, 899.00, 42, 'activo',
- '{"ean":"6921815622178","brand":"OnePlus","category":"Smartphones","thumbnail":"/placeholder.svg","weight":0.22,"hasCompetitorLowerPrice":true,"lastSaleDate":"2026-02-07","lastVisitDate":"2026-02-09","warehouseStock":{"own":30,"crossdocking":12},"supplierPricing":[{"supplier":"Ingram","cost":745,"stock":28,"deliveryDays":2,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":749,"stock":42,"deliveryDays":1,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":755,"stock":35,"deliveryDays":2,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"12GB","Almacenamiento":"256GB","Pantalla":"6.82\" LTPO AMOLED","Procesador":"Snapdragon 8 Gen 3","Batería":"5400mAh"}}');
+  -- 5: Samsung Galaxy Tab S9 Ultra 256GB
+  (5,  1,  'SM-TAB-S9U',
+   '{"ram":"12gb","storage":"256gb","processor":"Snapdragon 8 Gen 2","screen_size":"14.6","battery":"11200mAh"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(11, 'es', 'OnePlus 12', 'Rendimiento flagship con carga de 100W y cámara Hasselblad.', 'oneplus-12'),
-(11, 'en', 'OnePlus 12', 'Flagship performance with 100W charging and Hasselblad camera.', 'oneplus-12'),
-(11, 'fr', 'OnePlus 12', 'Performance flagship avec charge 100W et caméra Hasselblad.', 'oneplus-12');
+  -- 6: HP Spectre x360 14" — inactivo → archived
+  (6,  4,  'HP-SPECTRE-X360-14',
+   '{"ram":"16gb","storage":"1tb","processor":"Intel Core i7-1355U","screen_size":"13.5","battery":"66Wh"}',
+   'auto', 'archived'),
 
--- 12: MacBook Pro 14" M3 Pro 512GB
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(12, 'MACBOOK-PRO-14-M3', 'MacBook Pro 14" M3 Pro 512GB', 'Ingram', 1899.00, 2299.00, 19, 'activo',
- '{"ean":"194253943396","brand":"Apple","category":"Laptops","thumbnail":"/placeholder.svg","weight":1.55,"hasCompetitorLowerPrice":false,"lastSaleDate":"2026-02-06","lastVisitDate":"2026-02-10","warehouseStock":{"own":12,"crossdocking":7},"supplierPricing":[{"supplier":"Ingram","cost":1899,"stock":19,"deliveryDays":1,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1915,"stock":12,"deliveryDays":2,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1920,"stock":8,"deliveryDays":3,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"18GB","Almacenamiento":"512GB SSD","Pantalla":"14.2\" Liquid Retina XDR","Procesador":"Apple M3 Pro","Batería":"72.4Wh"}}');
+  -- 7: Google Pixel 8 Pro 256GB Obsidiana
+  (7,  5,  'PIXEL-8-PRO',
+   '{"ram":"12gb","storage":"256gb","processor":"Google Tensor G3","screen_size":"6.7","battery":"5050mAh"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(12, 'es', 'MacBook Pro 14" M3 Pro', 'Potencia pro con chip M3 Pro y hasta 17 horas de batería.', 'macbook-pro-14-m3-pro'),
-(12, 'en', 'MacBook Pro 14" M3 Pro', 'Pro power with M3 Pro chip and up to 17 hours of battery.', 'macbook-pro-14-m3-pro'),
-(12, 'fr', 'MacBook Pro 14" M3 Pro', 'Puissance pro avec puce M3 Pro et jusqu''à 17h d''autonomie.', 'macbook-pro-14-m3-pro');
+  -- 8: Dell XPS 15 9530 i7 RTX 4060
+  (8,  6,  'DELL-XPS-15-9530',
+   '{"ram":"32gb","storage":"1tb","processor":"Intel Core i7-13700H","screen_size":"15.6","gpu":"NVIDIA RTX 4060"}',
+   'auto', 'active'),
 
--- 13: Samsung Galaxy Z Fold5 512GB
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(13, 'SM-FOLD5-512-BK', 'Samsung Galaxy Z Fold5 512GB', 'Ingram', 1599.00, 1899.00, 15, 'activo',
- '{"ean":"8806095193755","brand":"Samsung","category":"Smartphones","thumbnail":"/placeholder.svg","weight":0.25,"hasCompetitorLowerPrice":false,"lastSaleDate":"2026-01-28","lastVisitDate":"2026-02-08","warehouseStock":{"own":10,"crossdocking":5},"supplierPricing":[{"supplier":"Ingram","cost":1599,"stock":15,"deliveryDays":2,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1610,"stock":8,"deliveryDays":3,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1605,"stock":6,"deliveryDays":3,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"12GB","Almacenamiento":"512GB","Pantalla":"7.6\" Dynamic AMOLED 2X","Procesador":"Snapdragon 8 Gen 2","Batería":"4400mAh"}}');
+  -- 9: Xiaomi 14 Pro 512GB Negro
+  (9,  7,  'XIAOMI-14-PRO',
+   '{"ram":"12gb","storage":"512gb","processor":"Snapdragon 8 Gen 3","screen_size":"6.73","battery":"4880mAh"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(13, 'es', 'Galaxy Z Fold5', 'El plegable más avanzado con S Pen compatible y Flex Mode.', 'galaxy-z-fold5'),
-(13, 'en', 'Galaxy Z Fold5', 'The most advanced foldable with S Pen support and Flex Mode.', 'galaxy-z-fold5'),
-(13, 'fr', 'Galaxy Z Fold5', 'Le pliable le plus avancé avec S Pen compatible et Flex Mode.', 'galaxy-z-fold5');
+  -- 10: ASUS ROG Flow Z13 Gaming Tablet
+  (10, 8,  'ASUS-ROG-FLOW-Z13',
+   '{"ram":"16gb","storage":"512gb","processor":"Intel Core i9-13900H","screen_size":"13.4","gpu":"NVIDIA RTX 4060"}',
+   'auto', 'active'),
 
--- 14: Microsoft Surface Pro 9 i7 16GB
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(14, 'SURFACE-PRO-9-I7', 'Microsoft Surface Pro 9 i7 16GB', 'TechData', 1449.00, 1749.00, 7, 'activo',
- '{"ean":"889842929768","brand":"Microsoft","category":"Tablets","thumbnail":"/placeholder.svg","weight":0.88,"hasCompetitorLowerPrice":true,"lastSaleDate":"2026-01-10","lastVisitDate":"2026-02-02","warehouseStock":{"own":4,"crossdocking":3},"supplierPricing":[{"supplier":"Ingram","cost":1439,"stock":5,"deliveryDays":3,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1449,"stock":7,"deliveryDays":2,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1455,"stock":3,"deliveryDays":4,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"16GB","Almacenamiento":"256GB SSD","Pantalla":"13\" PixelSense Flow","Procesador":"Intel Core i7-1265U","Batería":"47.7Wh"}}');
+  -- 11: OnePlus 12 256GB Verde Silky
+  (11, 9,  'ONEPLUS-12',
+   '{"ram":"12gb","storage":"256gb","processor":"Snapdragon 8 Gen 3","screen_size":"6.82","battery":"5400mAh"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(14, 'es', 'Surface Pro 9', 'La tablet que reemplaza tu portátil con Windows 11 y 5G opcional.', 'surface-pro-9'),
-(14, 'en', 'Surface Pro 9', 'The tablet that replaces your laptop with Windows 11 and optional 5G.', 'surface-pro-9'),
-(14, 'fr', 'Surface Pro 9', 'La tablette qui remplace votre laptop avec Windows 11 et 5G optionnel.', 'surface-pro-9');
+  -- 12: MacBook Pro 14" M3 Pro 512GB
+  (12, 2,  'MACBOOK-PRO-14-M3',
+   '{"ram":"18gb","storage":"512gb","processor":"Apple M3 Pro","screen_size":"14.2","battery":"72.4Wh"}',
+   'auto', 'active'),
 
--- 15: Razer Blade 15 RTX 4080 i9
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(15, 'RAZER-BLADE-15-4080', 'Razer Blade 15 RTX 4080 i9', 'VIP', 2899.00, 3499.00, 3, 'activo',
- '{"ean":"810056140175","brand":"Razer","category":"Laptops","thumbnail":"/placeholder.svg","weight":2.01,"hasCompetitorLowerPrice":false,"lastSaleDate":"2025-12-20","lastVisitDate":"2026-01-15","warehouseStock":{"own":1,"crossdocking":2},"supplierPricing":[{"supplier":"Ingram","cost":2920,"stock":2,"deliveryDays":5,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":2910,"stock":2,"deliveryDays":4,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":2899,"stock":3,"deliveryDays":3,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"32GB","Almacenamiento":"1TB SSD","Pantalla":"15.6\" QHD 240Hz","Procesador":"Intel Core i9-13950HX","GPU":"NVIDIA RTX 4080"}}');
+  -- 13: Samsung Galaxy Z Fold5 512GB
+  (13, 1,  'SM-FOLD5',
+   '{"ram":"12gb","storage":"512gb","processor":"Snapdragon 8 Gen 2","screen_size":"7.6","battery":"4400mAh"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(15, 'es', 'Razer Blade 15', 'Gaming laptop premium con chasis de aluminio unibody y 240Hz.', 'razer-blade-15'),
-(15, 'en', 'Razer Blade 15', 'Premium gaming laptop with unibody aluminum chassis and 240Hz.', 'razer-blade-15'),
-(15, 'fr', 'Razer Blade 15', 'Laptop gaming premium avec châssis aluminium unibody et 240Hz.', 'razer-blade-15');
+  -- 14: Microsoft Surface Pro 9 i7 16GB
+  (14, 15, 'SURFACE-PRO-9-I7',
+   '{"ram":"16gb","storage":"256gb","processor":"Intel Core i7-1265U","screen_size":"13","battery":"47.7Wh"}',
+   'auto', 'active'),
 
--- 16: Sony Xperia 1 V 256GB Negro
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(16, 'SONY-XPERIA-1-V', 'Sony Xperia 1 V 256GB Negro', 'Ingram', 1199.00, 1399.00, 11, 'activo',
- '{"ean":"4549292216936","brand":"Sony","category":"Smartphones","thumbnail":"/placeholder.svg","weight":0.19,"hasCompetitorLowerPrice":false,"lastSaleDate":"2025-08-10","lastVisitDate":"2025-09-01","warehouseStock":{"own":6,"crossdocking":5},"supplierPricing":[{"supplier":"Ingram","cost":1199,"stock":11,"deliveryDays":2,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1210,"stock":6,"deliveryDays":3,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1205,"stock":4,"deliveryDays":4,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"12GB","Almacenamiento":"256GB","Pantalla":"6.5\" 4K OLED 120Hz","Procesador":"Snapdragon 8 Gen 2","Batería":"5000mAh"}}');
+  -- 15: Razer Blade 15 RTX 4080 i9
+  (15, 10, 'RAZER-BLADE-15-4080',
+   '{"ram":"32gb","storage":"1tb","processor":"Intel Core i9-13950HX","screen_size":"15.6","gpu":"NVIDIA RTX 4080"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(16, 'es', 'Sony Xperia 1 V', 'El smartphone para creadores con pantalla 4K y tecnología Alpha.', 'sony-xperia-1-v'),
-(16, 'en', 'Sony Xperia 1 V', 'The smartphone for creators with 4K display and Alpha technology.', 'sony-xperia-1-v'),
-(16, 'fr', 'Sony Xperia 1 V', 'Le smartphone pour créateurs avec écran 4K et technologie Alpha.', 'sony-xperia-1-v');
+  -- 16: Sony Xperia 1 V 256GB Negro
+  (16, 11, 'SONY-XPERIA-1-V',
+   '{"ram":"12gb","storage":"256gb","processor":"Snapdragon 8 Gen 2","screen_size":"6.5","battery":"5000mAh"}',
+   'auto', 'active'),
 
--- 17: Huawei MatePad Pro 13.2" 256GB
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(17, 'HUAWEI-MATEPAD-PRO', 'Huawei MatePad Pro 13.2" 256GB', 'TechData', 899.00, 1099.00, 28, 'activo',
- '{"ean":"6942103118739","brand":"Huawei","category":"Tablets","thumbnail":"/placeholder.svg","weight":0.58,"hasCompetitorLowerPrice":false,"lastSaleDate":"2025-07-20","lastVisitDate":"2025-08-15","warehouseStock":{"own":18,"crossdocking":10},"supplierPricing":[{"supplier":"Ingram","cost":905,"stock":18,"deliveryDays":3,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":899,"stock":28,"deliveryDays":2,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":910,"stock":15,"deliveryDays":3,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"12GB","Almacenamiento":"256GB","Pantalla":"13.2\" OLED","Procesador":"Kirin 9000s","Batería":"10100mAh"}}');
+  -- 17: Huawei MatePad Pro 13.2" 256GB
+  (17, 12, 'HUAWEI-MATEPAD-PRO',
+   '{"ram":"12gb","storage":"256gb","processor":"Kirin 9000s","screen_size":"13.2","battery":"10100mAh"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(17, 'es', 'Huawei MatePad Pro 13.2"', 'Tablet premium con pantalla OLED gigante y M-Pencil de 3ª generación.', 'huawei-matepad-pro-132'),
-(17, 'en', 'Huawei MatePad Pro 13.2"', 'Premium tablet with giant OLED display and 3rd gen M-Pencil.', 'huawei-matepad-pro-132'),
-(17, 'fr', 'Huawei MatePad Pro 13.2"', 'Tablette premium avec écran OLED géant et M-Pencil 3ème génération.', 'huawei-matepad-pro-132');
+  -- 18: Acer Swift Go 14 OLED i5
+  (18, 13, 'ACER-SWIFT-GO-14',
+   '{"ram":"16gb","storage":"512gb","processor":"Intel Core i5-1335U","screen_size":"14","battery":"65Wh"}',
+   'auto', 'active'),
 
--- 18: Acer Swift Go 14 OLED i5
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(18, 'ACER-SWIFT-GO-14', 'Acer Swift Go 14 OLED i5', 'Ingram', 749.00, 899.00, 45, 'activo',
- '{"ean":"4711121558429","brand":"Acer","category":"Laptops","thumbnail":"/placeholder.svg","weight":1.25,"hasCompetitorLowerPrice":true,"lastSaleDate":"2026-02-04","lastVisitDate":"2026-02-09","warehouseStock":{"own":30,"crossdocking":15},"supplierPricing":[{"supplier":"Ingram","cost":749,"stock":45,"deliveryDays":1,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":755,"stock":32,"deliveryDays":2,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":745,"stock":20,"deliveryDays":3,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"16GB","Almacenamiento":"512GB SSD","Pantalla":"14\" 2.8K OLED","Procesador":"Intel Core i5-1335U","Batería":"65Wh"}}');
+  -- 19: Nothing Phone (2) 256GB Blanco
+  (19, 14, 'NOTHING-PHONE2',
+   '{"ram":"12gb","storage":"256gb","processor":"Snapdragon 8+ Gen 1","screen_size":"6.7","battery":"4700mAh"}',
+   'auto', 'active'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(18, 'es', 'Acer Swift Go 14', 'Ultrabook accesible con pantalla OLED y diseño ultraligero.', 'acer-swift-go-14'),
-(18, 'en', 'Acer Swift Go 14', 'Affordable ultrabook with OLED display and ultralight design.', 'acer-swift-go-14'),
-(18, 'fr', 'Acer Swift Go 14', 'Ultrabook accessible avec écran OLED et design ultra-léger.', 'acer-swift-go-14');
+  -- 20: Samsung Odyssey G9 49" DQHD
+  (20, 1,  'SAMSUNG-ODYSSEY-G9',
+   '{"screen_size":"49","panel":"VA Curvo 1000R","refresh_rate":"240Hz","response_time":"1ms","hdr":"HDR1000"}',
+   'auto', 'active');
 
--- 19: Nothing Phone (2) 256GB Blanco
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(19, 'NOTHING-PHONE2-256', 'Nothing Phone (2) 256GB Blanco', 'VIP', 549.00, 699.00, 67, 'activo',
- '{"ean":"6934177793806","brand":"Nothing","category":"Smartphones","thumbnail":"/placeholder.svg","weight":0.20,"hasCompetitorLowerPrice":false,"lastSaleDate":"2026-02-09","lastVisitDate":"2026-02-10","warehouseStock":{"own":45,"crossdocking":22},"supplierPricing":[{"supplier":"Ingram","cost":555,"stock":40,"deliveryDays":2,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":560,"stock":35,"deliveryDays":2,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":549,"stock":67,"deliveryDays":1,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"RAM":"12GB","Almacenamiento":"256GB","Pantalla":"6.7\" LTPO OLED","Procesador":"Snapdragon 8+ Gen 1","Batería":"4700mAh"}}');
+-- ============================================================
+-- 6. PRODUCT_TRANSLATIONS
+-- ============================================================
+INSERT INTO product_translations (product_id, locale, name, slug, description, short_description) VALUES
+  -- 1: Samsung Galaxy S24 Ultra
+  (1, 'es', 'Samsung Galaxy S24 Ultra',
+   'samsung-galaxy-s24-ultra',
+   'El smartphone más potente de Samsung con S Pen integrado y cámara de 200MP.',
+   'Flagship Samsung con S Pen y 200MP'),
+  (1, 'en', 'Samsung Galaxy S24 Ultra',
+   'samsung-galaxy-s24-ultra-en',
+   'Samsung''s most powerful smartphone with integrated S Pen and 200MP camera.',
+   'Samsung flagship with S Pen and 200MP'),
+  (1, 'fr', 'Samsung Galaxy S24 Ultra',
+   'samsung-galaxy-s24-ultra-fr',
+   'Le smartphone le plus puissant de Samsung avec S Pen intégré et caméra 200MP.',
+   'Flagship Samsung avec S Pen et 200MP'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(19, 'es', 'Nothing Phone (2)', 'Diseño único con interfaz Glyph y Nothing OS minimalista.', 'nothing-phone-2'),
-(19, 'en', 'Nothing Phone (2)', 'Unique design with Glyph interface and minimalist Nothing OS.', 'nothing-phone-2'),
-(19, 'fr', 'Nothing Phone (2)', 'Design unique avec interface Glyph et Nothing OS minimaliste.', 'nothing-phone-2');
+  -- 2: iPhone 15 Pro
+  (2, 'es', 'iPhone 15 Pro',
+   'iphone-15-pro',
+   'Diseño de titanio, chip A17 Pro y el sistema de cámaras más avanzado de iPhone.',
+   'iPhone con titanio y chip A17 Pro'),
+  (2, 'en', 'iPhone 15 Pro',
+   'iphone-15-pro-en',
+   'Titanium design, A17 Pro chip and iPhone''s most advanced camera system.',
+   'iPhone with titanium and A17 Pro chip'),
+  (2, 'fr', 'iPhone 15 Pro',
+   'iphone-15-pro-fr',
+   'Design en titane, puce A17 Pro et le système de caméras le plus avancé d''iPhone.',
+   'iPhone en titane avec puce A17 Pro'),
 
--- 20: Samsung Odyssey G9 49" DQHD
-INSERT INTO products (id, sku, nombre, proveedor, coste, pvp, stock, estado, content) VALUES
-(20, 'SAMSUNG-ODYSSEY-G9', 'Samsung Odyssey G9 49" DQHD', 'Ingram', 1099.00, 1349.00, 9, 'activo',
- '{"ean":"8806092080379","brand":"Samsung","category":"Monitores","thumbnail":"/placeholder.svg","weight":14.5,"hasCompetitorLowerPrice":false,"lastSaleDate":"2025-11-10","lastVisitDate":"2025-12-01","warehouseStock":{"own":5,"crossdocking":4},"supplierPricing":[{"supplier":"Ingram","cost":1099,"stock":9,"deliveryDays":3,"reliability":{"onTimePercent":96,"incidentRate":2.1,"rating":4.5}},{"supplier":"TechData","cost":1110,"stock":5,"deliveryDays":4,"reliability":{"onTimePercent":91,"incidentRate":4.3,"rating":3.8}},{"supplier":"VIP","cost":1105,"stock":4,"deliveryDays":5,"reliability":{"onTimePercent":78,"incidentRate":8.5,"rating":3.0}}],"specs":{"Resolución":"5120x1440","Panel":"VA Curvo 1000R","Tasa Refresco":"240Hz","Tiempo Respuesta":"1ms","HDR":"HDR1000"}}');
+  -- 3: ThinkPad X1 Carbon Gen 11
+  (3, 'es', 'ThinkPad X1 Carbon Gen 11',
+   'thinkpad-x1-carbon-gen-11',
+   'Ultrabook empresarial premium con pantalla OLED y hasta 15 horas de batería.',
+   'Ultrabook empresarial con OLED'),
+  (3, 'en', 'ThinkPad X1 Carbon Gen 11',
+   'thinkpad-x1-carbon-gen-11-en',
+   'Premium business ultrabook with OLED display and up to 15 hours battery.',
+   'Business ultrabook with OLED'),
+  (3, 'fr', 'ThinkPad X1 Carbon Gen 11',
+   'thinkpad-x1-carbon-gen-11-fr',
+   'Ultrabook professionnel premium avec écran OLED et jusqu''à 15h d''autonomie.',
+   'Ultrabook professionnel avec écran OLED'),
 
-INSERT INTO product_translations (product_id, locale, name, descripcion, slug) VALUES
-(20, 'es', 'Samsung Odyssey G9', 'Monitor gaming ultra-wide curvo con experiencia inmersiva de 49".', 'samsung-odyssey-g9'),
-(20, 'en', 'Samsung Odyssey G9', 'Curved ultra-wide gaming monitor with 49" immersive experience.', 'samsung-odyssey-g9'),
-(20, 'fr', 'Samsung Odyssey G9', 'Moniteur gaming ultra-wide incurvé avec expérience immersive de 49".', 'samsung-odyssey-g9');
+  -- 4: iPad Pro 12.9" M2
+  (4, 'es', 'iPad Pro 12.9" M2',
+   'ipad-pro-129-m2',
+   'La tablet más potente de Apple con chip M2 y pantalla Liquid Retina XDR.',
+   'iPad Pro con chip M2'),
+  (4, 'en', 'iPad Pro 12.9" M2',
+   'ipad-pro-129-m2-en',
+   'Apple''s most powerful tablet with M2 chip and Liquid Retina XDR display.',
+   'iPad Pro with M2 chip'),
+  (4, 'fr', 'iPad Pro 12.9" M2',
+   'ipad-pro-129-m2-fr',
+   'La tablette la plus puissante d''Apple avec puce M2 et écran Liquid Retina XDR.',
+   'iPad Pro avec puce M2'),
 
--- Reset sequence
-SELECT setval('products_id_seq', (SELECT MAX(id) FROM products));
+  -- 5: Galaxy Tab S9 Ultra
+  (5, 'es', 'Galaxy Tab S9 Ultra',
+   'galaxy-tab-s9-ultra',
+   'Tablet Android premium con pantalla gigante de 14.6" y S Pen incluido.',
+   'Tablet Android 14.6" con S Pen'),
+  (5, 'en', 'Galaxy Tab S9 Ultra',
+   'galaxy-tab-s9-ultra-en',
+   'Premium Android tablet with giant 14.6" display and S Pen included.',
+   'Android tablet 14.6" with S Pen'),
+  (5, 'fr', 'Galaxy Tab S9 Ultra',
+   'galaxy-tab-s9-ultra-fr',
+   'Tablette Android premium avec écran géant de 14.6" et S Pen inclus.',
+   'Tablette Android 14.6" avec S Pen'),
+
+  -- 6: HP Spectre x360 14"
+  (6, 'es', 'HP Spectre x360 14"',
+   'hp-spectre-x360-14',
+   'Convertible premium con diseño joya y pantalla OLED táctil.',
+   'Convertible premium OLED táctil'),
+  (6, 'en', 'HP Spectre x360 14"',
+   'hp-spectre-x360-14-en',
+   'Premium convertible with gem-cut design and OLED touchscreen.',
+   'Premium convertible OLED touchscreen'),
+  (6, 'fr', 'HP Spectre x360 14"',
+   'hp-spectre-x360-14-fr',
+   'Convertible premium au design bijou et écran tactile OLED.',
+   'Convertible premium avec écran OLED tactile'),
+
+  -- 7: Google Pixel 8 Pro
+  (7, 'es', 'Google Pixel 8 Pro',
+   'google-pixel-8-pro',
+   'El mejor teléfono de Google con IA avanzada y 7 años de actualizaciones.',
+   'Google flagship con IA avanzada'),
+  (7, 'en', 'Google Pixel 8 Pro',
+   'google-pixel-8-pro-en',
+   'Google''s best phone with advanced AI and 7 years of updates.',
+   'Google flagship with advanced AI'),
+  (7, 'fr', 'Google Pixel 8 Pro',
+   'google-pixel-8-pro-fr',
+   'Le meilleur téléphone de Google avec IA avancée et 7 ans de mises à jour.',
+   'Flagship Google avec IA avancée'),
+
+  -- 8: Dell XPS 15 9530
+  (8, 'es', 'Dell XPS 15 9530',
+   'dell-xps-15-9530',
+   'Laptop creator premium con gráfica dedicada RTX 4060 y pantalla OLED.',
+   'Laptop creator con RTX 4060'),
+  (8, 'en', 'Dell XPS 15 9530',
+   'dell-xps-15-9530-en',
+   'Premium creator laptop with dedicated RTX 4060 graphics and OLED display.',
+   'Creator laptop with RTX 4060'),
+  (8, 'fr', 'Dell XPS 15 9530',
+   'dell-xps-15-9530-fr',
+   'Laptop creator premium avec GPU RTX 4060 et écran OLED.',
+   'Laptop creator avec RTX 4060'),
+
+  -- 9: Xiaomi 14 Pro
+  (9, 'es', 'Xiaomi 14 Pro',
+   'xiaomi-14-pro',
+   'Flagship con cámara Leica y carga ultrarrápida de 120W.',
+   'Flagship Xiaomi con cámara Leica'),
+  (9, 'en', 'Xiaomi 14 Pro',
+   'xiaomi-14-pro-en',
+   'Flagship with Leica camera and 120W ultra-fast charging.',
+   'Xiaomi flagship with Leica camera'),
+  (9, 'fr', 'Xiaomi 14 Pro',
+   'xiaomi-14-pro-fr',
+   'Flagship avec caméra Leica et charge ultra-rapide 120W.',
+   'Flagship Xiaomi avec caméra Leica'),
+
+  -- 10: ASUS ROG Flow Z13
+  (10, 'es', 'ASUS ROG Flow Z13',
+   'asus-rog-flow-z13',
+   'Tablet gaming 2-en-1 con potencia de portátil y GPU externa opcional.',
+   'Tablet gaming 2-en-1 con GPU externa'),
+  (10, 'en', 'ASUS ROG Flow Z13',
+   'asus-rog-flow-z13-en',
+   '2-in-1 gaming tablet with laptop power and optional external GPU.',
+   '2-in-1 gaming tablet with external GPU'),
+  (10, 'fr', 'ASUS ROG Flow Z13',
+   'asus-rog-flow-z13-fr',
+   'Tablette gaming 2-en-1 avec puissance laptop et GPU externe optionnel.',
+   'Tablette gaming 2-en-1 avec GPU externe'),
+
+  -- 11: OnePlus 12
+  (11, 'es', 'OnePlus 12',
+   'oneplus-12',
+   'Rendimiento flagship con carga de 100W y cámara Hasselblad.',
+   'Flagship OnePlus con cámara Hasselblad'),
+  (11, 'en', 'OnePlus 12',
+   'oneplus-12-en',
+   'Flagship performance with 100W charging and Hasselblad camera.',
+   'OnePlus flagship with Hasselblad camera'),
+  (11, 'fr', 'OnePlus 12',
+   'oneplus-12-fr',
+   'Performance flagship avec charge 100W et caméra Hasselblad.',
+   'Flagship OnePlus avec caméra Hasselblad'),
+
+  -- 12: MacBook Pro 14" M3 Pro
+  (12, 'es', 'MacBook Pro 14" M3 Pro',
+   'macbook-pro-14-m3-pro',
+   'Potencia pro con chip M3 Pro y hasta 17 horas de batería.',
+   'MacBook con chip M3 Pro'),
+  (12, 'en', 'MacBook Pro 14" M3 Pro',
+   'macbook-pro-14-m3-pro-en',
+   'Pro power with M3 Pro chip and up to 17 hours of battery.',
+   'MacBook with M3 Pro chip'),
+  (12, 'fr', 'MacBook Pro 14" M3 Pro',
+   'macbook-pro-14-m3-pro-fr',
+   'Puissance pro avec puce M3 Pro et jusqu''à 17h d''autonomie.',
+   'MacBook avec puce M3 Pro'),
+
+  -- 13: Galaxy Z Fold5
+  (13, 'es', 'Galaxy Z Fold5',
+   'galaxy-z-fold5',
+   'El plegable más avanzado con S Pen compatible y Flex Mode.',
+   'Plegable Samsung con S Pen'),
+  (13, 'en', 'Galaxy Z Fold5',
+   'galaxy-z-fold5-en',
+   'The most advanced foldable with S Pen support and Flex Mode.',
+   'Samsung foldable with S Pen'),
+  (13, 'fr', 'Galaxy Z Fold5',
+   'galaxy-z-fold5-fr',
+   'Le pliable le plus avancé avec S Pen compatible et Flex Mode.',
+   'Pliable Samsung avec S Pen'),
+
+  -- 14: Surface Pro 9
+  (14, 'es', 'Surface Pro 9',
+   'surface-pro-9',
+   'La tablet que reemplaza tu portátil con Windows 11 y 5G opcional.',
+   'Tablet-PC con Windows 11'),
+  (14, 'en', 'Surface Pro 9',
+   'surface-pro-9-en',
+   'The tablet that replaces your laptop with Windows 11 and optional 5G.',
+   'Tablet-PC with Windows 11'),
+  (14, 'fr', 'Surface Pro 9',
+   'surface-pro-9-fr',
+   'La tablette qui remplace votre laptop avec Windows 11 et 5G optionnel.',
+   'Tablette-PC avec Windows 11'),
+
+  -- 15: Razer Blade 15
+  (15, 'es', 'Razer Blade 15',
+   'razer-blade-15',
+   'Gaming laptop premium con chasis de aluminio unibody y 240Hz.',
+   'Gaming laptop premium 240Hz'),
+  (15, 'en', 'Razer Blade 15',
+   'razer-blade-15-en',
+   'Premium gaming laptop with unibody aluminum chassis and 240Hz.',
+   'Premium gaming laptop 240Hz'),
+  (15, 'fr', 'Razer Blade 15',
+   'razer-blade-15-fr',
+   'Laptop gaming premium avec châssis aluminium unibody et 240Hz.',
+   'Laptop gaming premium 240Hz'),
+
+  -- 16: Sony Xperia 1 V
+  (16, 'es', 'Sony Xperia 1 V',
+   'sony-xperia-1-v',
+   'El smartphone para creadores con pantalla 4K y tecnología Alpha.',
+   'Smartphone creativo con pantalla 4K'),
+  (16, 'en', 'Sony Xperia 1 V',
+   'sony-xperia-1-v-en',
+   'The smartphone for creators with 4K display and Alpha technology.',
+   'Creator smartphone with 4K display'),
+  (16, 'fr', 'Sony Xperia 1 V',
+   'sony-xperia-1-v-fr',
+   'Le smartphone pour créateurs avec écran 4K et technologie Alpha.',
+   'Smartphone créateur avec écran 4K'),
+
+  -- 17: Huawei MatePad Pro 13.2"
+  (17, 'es', 'Huawei MatePad Pro 13.2"',
+   'huawei-matepad-pro-132',
+   'Tablet premium con pantalla OLED gigante y M-Pencil de 3ª generación.',
+   'Tablet OLED con M-Pencil'),
+  (17, 'en', 'Huawei MatePad Pro 13.2"',
+   'huawei-matepad-pro-132-en',
+   'Premium tablet with giant OLED display and 3rd gen M-Pencil.',
+   'Tablet OLED with M-Pencil'),
+  (17, 'fr', 'Huawei MatePad Pro 13.2"',
+   'huawei-matepad-pro-132-fr',
+   'Tablette premium avec écran OLED géant et M-Pencil 3ème génération.',
+   'Tablette OLED avec M-Pencil'),
+
+  -- 18: Acer Swift Go 14
+  (18, 'es', 'Acer Swift Go 14',
+   'acer-swift-go-14',
+   'Ultrabook accesible con pantalla OLED y diseño ultraligero.',
+   'Ultrabook OLED ultraligero'),
+  (18, 'en', 'Acer Swift Go 14',
+   'acer-swift-go-14-en',
+   'Affordable ultrabook with OLED display and ultralight design.',
+   'Affordable OLED ultrabook'),
+  (18, 'fr', 'Acer Swift Go 14',
+   'acer-swift-go-14-fr',
+   'Ultrabook accessible avec écran OLED et design ultra-léger.',
+   'Ultrabook OLED ultra-léger'),
+
+  -- 19: Nothing Phone (2)
+  (19, 'es', 'Nothing Phone (2)',
+   'nothing-phone-2',
+   'Diseño único con interfaz Glyph y Nothing OS minimalista.',
+   'Smartphone con interfaz Glyph'),
+  (19, 'en', 'Nothing Phone (2)',
+   'nothing-phone-2-en',
+   'Unique design with Glyph interface and minimalist Nothing OS.',
+   'Smartphone with Glyph interface'),
+  (19, 'fr', 'Nothing Phone (2)',
+   'nothing-phone-2-fr',
+   'Design unique avec interface Glyph et Nothing OS minimaliste.',
+   'Smartphone avec interface Glyph'),
+
+  -- 20: Samsung Odyssey G9
+  (20, 'es', 'Samsung Odyssey G9',
+   'samsung-odyssey-g9',
+   'Monitor gaming ultra-wide curvo con experiencia inmersiva de 49".',
+   'Monitor gaming 49" ultra-wide curvo'),
+  (20, 'en', 'Samsung Odyssey G9',
+   'samsung-odyssey-g9-en',
+   'Curved ultra-wide gaming monitor with 49" immersive experience.',
+   'Curved 49" ultra-wide gaming monitor'),
+  (20, 'fr', 'Samsung Odyssey G9',
+   'samsung-odyssey-g9-fr',
+   'Moniteur gaming ultra-wide incurvé avec expérience immersive de 49".',
+   'Moniteur gaming 49" ultra-wide incurvé');
+
+-- ============================================================
+-- 7. PRODUCT_CATEGORIES  (pivot)
+-- category_id: 1=Smartphones, 2=Laptops, 3=Tablets, 4=Monitores
+-- ============================================================
+INSERT INTO product_categories (product_id, category_id, is_primary) VALUES
+  (1,  1, TRUE),   -- Samsung Galaxy S24 Ultra → Smartphones
+  (2,  1, TRUE),   -- iPhone 15 Pro → Smartphones
+  (3,  2, TRUE),   -- ThinkPad X1 Carbon → Laptops
+  (4,  3, TRUE),   -- iPad Pro 12.9" M2 → Tablets
+  (5,  3, TRUE),   -- Galaxy Tab S9 Ultra → Tablets
+  (6,  2, TRUE),   -- HP Spectre x360 → Laptops
+  (7,  1, TRUE),   -- Google Pixel 8 Pro → Smartphones
+  (8,  2, TRUE),   -- Dell XPS 15 → Laptops
+  (9,  1, TRUE),   -- Xiaomi 14 Pro → Smartphones
+  (10, 3, TRUE),   -- ASUS ROG Flow Z13 → Tablets
+  (11, 1, TRUE),   -- OnePlus 12 → Smartphones
+  (12, 2, TRUE),   -- MacBook Pro 14" → Laptops
+  (13, 1, TRUE),   -- Galaxy Z Fold5 → Smartphones
+  (14, 3, TRUE),   -- Surface Pro 9 → Tablets
+  (15, 2, TRUE),   -- Razer Blade 15 → Laptops
+  (16, 1, TRUE),   -- Sony Xperia 1 V → Smartphones
+  (17, 3, TRUE),   -- Huawei MatePad Pro → Tablets
+  (18, 2, TRUE),   -- Acer Swift Go 14 → Laptops
+  (19, 1, TRUE),   -- Nothing Phone (2) → Smartphones
+  (20, 4, TRUE);   -- Samsung Odyssey G9 → Monitores
+
+-- ============================================================
+-- 8. VARIANTS  (1 variante por producto — el SKU original es el SKU vendible)
+-- weight_grams = weight_kg * 1000
+-- options = NULL porque son variantes únicas (sin multi-variante)
+-- ============================================================
+INSERT INTO variants (id, product_id, sku, barcode, options, attributes, weight_grams, sort_order, status) VALUES
+  -- 1: Samsung Galaxy S24 Ultra 256GB Negro
+  (1,  1,  'SM-S928B-256-BK',    '8806095373287', NULL,
+   '{"color":"black","storage":"256gb"}', 230, 0, 'active'),
+
+  -- 2: iPhone 15 Pro 256GB Titanio Natural
+  (2,  2,  'IPHONE15PRO-256-TI', '194253401834',  NULL,
+   '{"color":"titanium","storage":"256gb"}', 190, 0, 'active'),
+
+  -- 3: Lenovo ThinkPad X1 Carbon Gen 11
+  (3,  3,  'LNV-TP-X1C-G11',     '196802389544',  NULL,
+   '{"storage":"512gb"}', 1120, 0, 'active'),
+
+  -- 4: iPad Pro 12.9" M2 256GB WiFi
+  (4,  4,  'IPAD-PRO-12-M2-256', '194253265511',  NULL,
+   '{"storage":"256gb"}', 680, 0, 'active'),
+
+  -- 5: Samsung Galaxy Tab S9 Ultra 256GB
+  (5,  5,  'SM-TAB-S9U-256',     '8806095073149', NULL,
+   '{"storage":"256gb"}', 730, 0, 'active'),
+
+  -- 6: HP Spectre x360 14" (archived)
+  (6,  6,  'HP-SPECTRE-X360-14', '196548723844',  NULL,
+   '{"storage":"1tb"}', 1360, 0, 'inactive'),
+
+  -- 7: Google Pixel 8 Pro 256GB Obsidiana
+  (7,  7,  'PIXEL-8-PRO-256',    '840244702014',  NULL,
+   '{"color":"black","storage":"256gb"}', 210, 0, 'active'),
+
+  -- 8: Dell XPS 15 9530 i7 RTX 4060
+  (8,  8,  'DELL-XPS-15-9530',   '884116446729',  NULL,
+   '{"storage":"1tb"}', 1860, 0, 'active'),
+
+  -- 9: Xiaomi 14 Pro 512GB Negro
+  (9,  9,  'XIAOMI-14-PRO-512',  '6941812739013', NULL,
+   '{"color":"black","storage":"512gb"}', 220, 0, 'active'),
+
+  -- 10: ASUS ROG Flow Z13 Gaming Tablet
+  (10, 10, 'ASUS-ROG-FLOW-Z13',  '195553558549',  NULL,
+   '{"storage":"512gb"}', 1180, 0, 'active'),
+
+  -- 11: OnePlus 12 256GB Verde Silky
+  (11, 11, 'ONEPLUS-12-256-GR',  '6921815622178', NULL,
+   '{"color":"green","storage":"256gb"}', 220, 0, 'active'),
+
+  -- 12: MacBook Pro 14" M3 Pro 512GB
+  (12, 12, 'MACBOOK-PRO-14-M3',  '194253943396',  NULL,
+   '{"storage":"512gb"}', 1550, 0, 'active'),
+
+  -- 13: Samsung Galaxy Z Fold5 512GB
+  (13, 13, 'SM-FOLD5-512-BK',    '8806095193755', NULL,
+   '{"color":"black","storage":"512gb"}', 250, 0, 'active'),
+
+  -- 14: Microsoft Surface Pro 9 i7 16GB
+  (14, 14, 'SURFACE-PRO-9-I7',   '889842929768',  NULL,
+   '{"storage":"256gb"}', 880, 0, 'active'),
+
+  -- 15: Razer Blade 15 RTX 4080 i9
+  (15, 15, 'RAZER-BLADE-15-4080','810056140175',  NULL,
+   '{"storage":"1tb"}', 2010, 0, 'active'),
+
+  -- 16: Sony Xperia 1 V 256GB Negro
+  (16, 16, 'SONY-XPERIA-1-V',    '4549292216936', NULL,
+   '{"color":"black","storage":"256gb"}', 190, 0, 'active'),
+
+  -- 17: Huawei MatePad Pro 13.2" 256GB
+  (17, 17, 'HUAWEI-MATEPAD-PRO', '6942103118739', NULL,
+   '{"storage":"256gb"}', 580, 0, 'active'),
+
+  -- 18: Acer Swift Go 14 OLED i5
+  (18, 18, 'ACER-SWIFT-GO-14',   '4711121558429', NULL,
+   '{"storage":"512gb"}', 1250, 0, 'active'),
+
+  -- 19: Nothing Phone (2) 256GB Blanco
+  (19, 19, 'NOTHING-PHONE2-256', '6934177793806', NULL,
+   '{"color":"white","storage":"256gb"}', 200, 0, 'active'),
+
+  -- 20: Samsung Odyssey G9 49" DQHD
+  (20, 20, 'SAMSUNG-ODYSSEY-G9', '8806092080379', NULL,
+   NULL, 14500, 0, 'active');
+
+-- ============================================================
+-- 9. SUPPLIER_OFFERS
+-- supplier_id: 1=Ingram, 2=TechData, 3=VIP
+-- is_winner = TRUE para el proveedor que era "proveedor" principal en el seed antiguo
+-- score calculado:  reliability * (1 / delivery_days) * 10  (0–10, redondeado a 3 decimales)
+--   Ingram:   score ≈ reliability(0.96) × (1/delivery_days) × 10
+--   TechData: score ≈ reliability(0.91) × (1/delivery_days) × 10
+--   VIP:      score ≈ reliability(0.78) × (1/delivery_days) × 10
+-- price = pvp original solo en el winner (los competidores no tienen PVP asignado)
+-- ============================================================
+
+-- ----- Producto 1: SM-S928B-256-BK  (winner: Ingram) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (1,  1, 1, 'SM-S928B-256-BK', 1089.00, 1399.00, 145, 1, TRUE,  ROUND(0.96 * (1.0/1) * 10, 3)),
+  (2,  1, 2, NULL,               1095.00, NULL,     89,  2, FALSE, ROUND(0.91 * (1.0/2) * 10, 3)),
+  (3,  1, 3, NULL,               1092.00, NULL,     34,  3, FALSE, ROUND(0.78 * (1.0/3) * 10, 3));
+
+-- ----- Producto 2: IPHONE15PRO-256-TI  (winner: TechData) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (4,  2, 1, NULL,               1145.00, NULL,     45,  2, FALSE, ROUND(0.96 * (1.0/2) * 10, 3)),
+  (5,  2, 2, 'IPHONE15PRO-256',  1149.00, 1319.00,  67,  1, TRUE,  ROUND(0.91 * (1.0/1) * 10, 3)),
+  (6,  2, 3, NULL,               1142.00, NULL,     12,  4, FALSE, ROUND(0.78 * (1.0/4) * 10, 3));
+
+-- ----- Producto 3: LNV-TP-X1C-G11  (winner: Ingram) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (7,  3, 1, 'LNV-TP-X1C-G11',  1589.00, 1899.00,  23,  2, TRUE,  ROUND(0.96 * (1.0/2) * 10, 3)),
+  (8,  3, 2, NULL,               1599.00, NULL,     15,  3, FALSE, ROUND(0.91 * (1.0/3) * 10, 3)),
+  (9,  3, 3, NULL,               1595.00, NULL,      8,  5, FALSE, ROUND(0.78 * (1.0/5) * 10, 3));
+
+-- ----- Producto 4: IPAD-PRO-12-M2-256  (winner: VIP) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (10, 4, 1, NULL,               1195.00, NULL,     12,  2, FALSE, ROUND(0.96 * (1.0/2) * 10, 3)),
+  (11, 4, 2, NULL,               1205.00, NULL,      5,  3, FALSE, ROUND(0.91 * (1.0/3) * 10, 3)),
+  (12, 4, 3, 'IPAD-PRO-12-M2',  1199.00, 1449.00,   8,  1, TRUE,  ROUND(0.78 * (1.0/1) * 10, 3));
+
+-- ----- Producto 5: SM-TAB-S9U-256  (winner: TechData) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (13, 5, 1, NULL,               1105.00, NULL,     22,  2, FALSE, ROUND(0.96 * (1.0/2) * 10, 3)),
+  (14, 5, 2, 'SM-TAB-S9U-256',  1099.00, 1299.00,  34,  1, TRUE,  ROUND(0.91 * (1.0/1) * 10, 3)),
+  (15, 5, 3, NULL,               1110.00, NULL,     15,  3, FALSE, ROUND(0.78 * (1.0/3) * 10, 3));
+
+-- ----- Producto 6: HP-SPECTRE-X360-14  (winner: Ingram) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (16, 6, 1, 'HP-SPECTRE-X360-14', 1349.00, 1599.00, 0,  7, TRUE,  ROUND(0.96 * (1.0/7) * 10, 3)),
+  (17, 6, 2, NULL,                 1355.00, NULL,     0, 10, FALSE, ROUND(0.91 * (1.0/10) * 10, 3)),
+  (18, 6, 3, NULL,                 1360.00, NULL,     0, 14, FALSE, ROUND(0.78 * (1.0/14) * 10, 3));
+
+-- ----- Producto 7: PIXEL-8-PRO-256  (winner: VIP) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (19, 7, 1, NULL,               905.00, NULL,     33,  2, FALSE, ROUND(0.96 * (1.0/2) * 10, 3)),
+  (20, 7, 2, NULL,               910.00, NULL,     28,  2, FALSE, ROUND(0.91 * (1.0/2) * 10, 3)),
+  (21, 7, 3, 'PIXEL-8-PRO-256', 899.00, 1099.00,  56,  1, TRUE,  ROUND(0.78 * (1.0/1) * 10, 3));
+
+-- ----- Producto 8: DELL-XPS-15-9530  (winner: TechData) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (22, 8, 1, NULL,               1785.00, NULL,     8,  3, FALSE, ROUND(0.96 * (1.0/3) * 10, 3)),
+  (23, 8, 2, 'DELL-XPS-15-9530',1799.00, 2199.00, 12,  2, TRUE,  ROUND(0.91 * (1.0/2) * 10, 3)),
+  (24, 8, 3, NULL,               1810.00, NULL,     5,  4, FALSE, ROUND(0.78 * (1.0/4) * 10, 3));
+
+-- ----- Producto 9: XIAOMI-14-PRO-512  (winner: Ingram) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (25, 9, 1, 'XIAOMI-14-PRO-512', 799.00, 999.00,  89,  1, TRUE,  ROUND(0.96 * (1.0/1) * 10, 3)),
+  (26, 9, 2, NULL,                805.00, NULL,     45,  2, FALSE, ROUND(0.91 * (1.0/2) * 10, 3)),
+  (27, 9, 3, NULL,                810.00, NULL,     67,  2, FALSE, ROUND(0.78 * (1.0/2) * 10, 3));
+
+-- ----- Producto 10: ASUS-ROG-FLOW-Z13  (winner: VIP) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (28, 10, 1, NULL,               1510.00, NULL,    3,  4, FALSE, ROUND(0.96 * (1.0/4) * 10, 3)),
+  (29, 10, 2, NULL,               1505.00, NULL,    4,  3, FALSE, ROUND(0.91 * (1.0/3) * 10, 3)),
+  (30, 10, 3, 'ASUS-ROG-FLOW-Z13',1499.00,1849.00, 5,  2, TRUE,  ROUND(0.78 * (1.0/2) * 10, 3));
+
+-- ----- Producto 11: ONEPLUS-12-256-GR  (winner: TechData) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (31, 11, 1, NULL,               745.00, NULL,    28,  2, FALSE, ROUND(0.96 * (1.0/2) * 10, 3)),
+  (32, 11, 2, 'ONEPLUS-12-256',   749.00, 899.00,  42,  1, TRUE,  ROUND(0.91 * (1.0/1) * 10, 3)),
+  (33, 11, 3, NULL,               755.00, NULL,    35,  2, FALSE, ROUND(0.78 * (1.0/2) * 10, 3));
+
+-- ----- Producto 12: MACBOOK-PRO-14-M3  (winner: Ingram) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (34, 12, 1, 'MACBOOK-PRO-14-M3',1899.00, 2299.00, 19,  1, TRUE,  ROUND(0.96 * (1.0/1) * 10, 3)),
+  (35, 12, 2, NULL,                1915.00, NULL,   12,  2, FALSE, ROUND(0.91 * (1.0/2) * 10, 3)),
+  (36, 12, 3, NULL,                1920.00, NULL,    8,  3, FALSE, ROUND(0.78 * (1.0/3) * 10, 3));
+
+-- ----- Producto 13: SM-FOLD5-512-BK  (winner: Ingram) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (37, 13, 1, 'SM-FOLD5-512-BK', 1599.00, 1899.00, 15,  2, TRUE,  ROUND(0.96 * (1.0/2) * 10, 3)),
+  (38, 13, 2, NULL,               1610.00, NULL,    8,  3, FALSE, ROUND(0.91 * (1.0/3) * 10, 3)),
+  (39, 13, 3, NULL,               1605.00, NULL,    6,  3, FALSE, ROUND(0.78 * (1.0/3) * 10, 3));
+
+-- ----- Producto 14: SURFACE-PRO-9-I7  (winner: TechData) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (40, 14, 1, NULL,               1439.00, NULL,    5,  3, FALSE, ROUND(0.96 * (1.0/3) * 10, 3)),
+  (41, 14, 2, 'SURFACE-PRO-9-I7',1449.00, 1749.00, 7,  2, TRUE,  ROUND(0.91 * (1.0/2) * 10, 3)),
+  (42, 14, 3, NULL,               1455.00, NULL,    3,  4, FALSE, ROUND(0.78 * (1.0/4) * 10, 3));
+
+-- ----- Producto 15: RAZER-BLADE-15-4080  (winner: VIP) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (43, 15, 1, NULL,               2920.00, NULL,    2,  5, FALSE, ROUND(0.96 * (1.0/5) * 10, 3)),
+  (44, 15, 2, NULL,               2910.00, NULL,    2,  4, FALSE, ROUND(0.91 * (1.0/4) * 10, 3)),
+  (45, 15, 3, 'RAZER-BLADE-15',  2899.00, 3499.00, 3,  3, TRUE,  ROUND(0.78 * (1.0/3) * 10, 3));
+
+-- ----- Producto 16: SONY-XPERIA-1-V  (winner: Ingram) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (46, 16, 1, 'SONY-XPERIA-1-V', 1199.00, 1399.00, 11,  2, TRUE,  ROUND(0.96 * (1.0/2) * 10, 3)),
+  (47, 16, 2, NULL,               1210.00, NULL,    6,  3, FALSE, ROUND(0.91 * (1.0/3) * 10, 3)),
+  (48, 16, 3, NULL,               1205.00, NULL,    4,  4, FALSE, ROUND(0.78 * (1.0/4) * 10, 3));
+
+-- ----- Producto 17: HUAWEI-MATEPAD-PRO  (winner: TechData) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (49, 17, 1, NULL,               905.00, NULL,    18,  3, FALSE, ROUND(0.96 * (1.0/3) * 10, 3)),
+  (50, 17, 2, 'HUAWEI-MATEPAD',  899.00, 1099.00, 28,  2, TRUE,  ROUND(0.91 * (1.0/2) * 10, 3)),
+  (51, 17, 3, NULL,               910.00, NULL,    15,  3, FALSE, ROUND(0.78 * (1.0/3) * 10, 3));
+
+-- ----- Producto 18: ACER-SWIFT-GO-14  (winner: Ingram) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (52, 18, 1, 'ACER-SWIFT-GO-14', 749.00, 899.00,  45,  1, TRUE,  ROUND(0.96 * (1.0/1) * 10, 3)),
+  (53, 18, 2, NULL,                755.00, NULL,   32,  2, FALSE, ROUND(0.91 * (1.0/2) * 10, 3)),
+  (54, 18, 3, NULL,                745.00, NULL,   20,  3, FALSE, ROUND(0.78 * (1.0/3) * 10, 3));
+
+-- ----- Producto 19: NOTHING-PHONE2-256  (winner: VIP) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (55, 19, 1, NULL,               555.00, NULL,    40,  2, FALSE, ROUND(0.96 * (1.0/2) * 10, 3)),
+  (56, 19, 2, NULL,               560.00, NULL,    35,  2, FALSE, ROUND(0.91 * (1.0/2) * 10, 3)),
+  (57, 19, 3, 'NOTHING-PHONE2',  549.00, 699.00,  67,  1, TRUE,  ROUND(0.78 * (1.0/1) * 10, 3));
+
+-- ----- Producto 20: SAMSUNG-ODYSSEY-G9  (winner: Ingram) -----
+INSERT INTO supplier_offers (id, variant_id, supplier_id, supplier_sku, cost, price, stock, delivery_days, is_winner, score) VALUES
+  (58, 20, 1, 'SAMSUNG-ODYSSEY-G9',1099.00, 1349.00, 9,  3, TRUE,  ROUND(0.96 * (1.0/3) * 10, 3)),
+  (59, 20, 2, NULL,                 1110.00, NULL,   5,  4, FALSE, ROUND(0.91 * (1.0/4) * 10, 3)),
+  (60, 20, 3, NULL,                 1105.00, NULL,   4,  5, FALSE, ROUND(0.78 * (1.0/5) * 10, 3));
+
+-- ============================================================
+-- 10. RESET SEQUENCES
+-- ============================================================
+SELECT setval('brands_id_seq',              (SELECT MAX(id) FROM brands));
+SELECT setval('attribute_definitions_id_seq',(SELECT MAX(id) FROM attribute_definitions));
+SELECT setval('products_id_seq',            (SELECT MAX(id) FROM products));
+SELECT setval('variants_id_seq',            (SELECT MAX(id) FROM variants));
+SELECT setval('categories_id_seq',          (SELECT MAX(id) FROM categories));
+SELECT setval('suppliers_id_seq',           (SELECT MAX(id) FROM suppliers));
+SELECT setval('supplier_offers_id_seq',     (SELECT MAX(id) FROM supplier_offers));

@@ -11,43 +11,86 @@ class ProductResource extends JsonResource
 {
     public static $wrap = null;
 
-    public function toArray(Request $request): array
+    public function toArray(Request $_request): array
     {
-        $content = $this->content ?? [];
-        $stock = (int) $this->stock;
+        // Primera variante (o null si el producto no tiene ninguna)
+        $variant = $this->variants->first();
 
+        // Oferta ganadora de la primera variante
+        $winnerOffer = $variant?->supplierOffers->firstWhere('is_winner', true);
+
+        // Stock total desde la oferta ganadora
+        $stock = $winnerOffer ? (int) $winnerOffer->stock : 0;
+
+        // Categoría primaria (pivot is_primary=true tiene prioridad, si no la primera disponible)
+        $primaryCategory = $this->categories
+            ->first(fn($c) => (bool) $c->pivot->is_primary)
+            ?? $this->categories->first();
+        $categoryName = $primaryCategory?->translations
+            ->firstWhere('locale', 'es')?->name
+            ?? $primaryCategory?->translations->first()?->name
+            ?? '';
+
+        // supplierPricing: todas las ofertas de la primera variante
+        $supplierPricing = $variant?->supplierOffers->map(fn($offer) => [
+            'supplier'     => $offer->supplier->name,
+            'cost'         => (float) $offer->cost,
+            'price'        => $offer->price !== null ? (float) $offer->price : null,
+            'stock'        => (int) $offer->stock,
+            'deliveryDays' => $offer->delivery_days,
+            'isWinner'     => (bool) $offer->is_winner,
+            'score'        => $offer->score !== null ? (float) $offer->score : null,
+        ])->toArray() ?? [];
+
+        // hasCompetitorLowerPrice: alguna oferta no ganadora tiene coste menor que el ganador
+        $winnerCost = $winnerOffer !== null ? (float) $winnerOffer->cost : PHP_FLOAT_MAX;
+        $hasCompetitorLowerPrice = $variant?->supplierOffers
+            ->where('is_winner', false)
+            ->filter(fn($o) => (float) $o->cost < $winnerCost)
+            ->isNotEmpty() ?? false;
+
+        // descriptions: todas las traducciones del producto indexadas por locale
         $descriptions = [];
-        if ($this->relationLoaded('translations')) {
-            foreach ($this->translations as $t) {
-                $descriptions[$t->locale] = [
-                    'title' => $t->name,
-                    'description' => $t->descripcion,
-                ];
-            }
+        foreach ($this->translations as $t) {
+            $descriptions[$t->locale] = [
+                'title'       => $t->name,
+                'description' => $t->description ?? '',
+            ];
         }
 
         return [
-            'id' => (string) $this->id,
-            'sku' => $this->sku,
-            'ean' => $content['ean'] ?? '',
-            'name' => $this->nombre,
-            'brand' => $content['brand'] ?? '',
-            'category' => $content['category'] ?? '',
-            'thumbnail' => $content['thumbnail'] ?? '/placeholder.svg',
-            'mainSupplier' => $this->proveedor,
-            'costPrice' => (float) $this->coste,
-            'salePrice' => (float) $this->pvp,
-            'stock' => $stock,
-            'stockLevel' => self::getStockLevel($stock),
-            'isActive' => $this->estado === 'activo',
-            'hasCompetitorLowerPrice' => $content['hasCompetitorLowerPrice'] ?? false,
-            'weight' => $content['weight'] ?? 0,
-            'lastSaleDate' => $content['lastSaleDate'] ?? '',
-            'lastVisitDate' => $content['lastVisitDate'] ?? '',
-            'warehouseStock' => $content['warehouseStock'] ?? ['own' => 0, 'crossdocking' => 0],
-            'supplierPricing' => $content['supplierPricing'] ?? [],
-            'specs' => $content['specs'] ?? (object) [],
-            'descriptions' => $descriptions,
+            'id'                      => (string) $this->id,
+            'sku'                     => $variant?->sku ?? $this->sku,
+            'ean'                     => $variant?->barcode ?? '',
+            'name'                    => $this->translations->firstWhere('locale', 'es')?->name
+                                            ?? $this->translations->first()?->name
+                                            ?? '',
+            'brand'                   => $this->brand?->name ?? '',
+            'category'                => $categoryName,
+            'thumbnail'               => '/placeholder.svg',
+            'mainSupplier'            => $winnerOffer?->supplier?->name ?? '',
+            'costPrice'               => $winnerOffer !== null ? (float) $winnerOffer->cost : 0.0,
+            'salePrice'               => $winnerOffer?->price !== null ? (float) $winnerOffer->price : 0.0,
+            'stock'                   => $stock,
+            'stockLevel'              => self::getStockLevel($stock),
+            'isActive'                => $this->status === 'active',
+            'hasCompetitorLowerPrice' => $hasCompetitorLowerPrice,
+            'weight'                  => $variant?->weight_grams !== null
+                                            ? round($variant->weight_grams / 1000, 3)
+                                            : 0.0,
+            'supplierPricing'         => $supplierPricing,
+            'specs'                   => $this->attributes ?? (object) [],
+            'descriptions'            => $descriptions,
+            'pricingMode'             => $this->pricing_mode,
+            'media'                   => $this->whenLoaded('media', function () {
+                return $this->media->map(fn($m) => [
+                    'id'        => $m->id,
+                    'url'       => $m->url,
+                    'fileName'  => $m->file_name,
+                    'isCover'   => (bool) $m->pivot->is_cover,
+                    'sortOrder' => (int) $m->pivot->sort_order,
+                ])->values()->toArray();
+            }, []),
         ];
     }
 

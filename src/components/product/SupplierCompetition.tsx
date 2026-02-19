@@ -1,37 +1,30 @@
-import { useState } from 'react';
 import { Trophy, Truck, Package, DollarSign, ToggleLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import type { Product, SupplierPricing, Supplier } from '@/data/mockProducts';
+import type { Product } from '@/types/product';
 
 interface SupplierCompetitionProps {
   product: Product;
+  manualOverride: boolean;
+  selectedWinner: string;
+  onManualOverrideChange: (value: boolean) => void;
+  onWinnerChange: (supplier: string) => void;
 }
 
-function findWinner(suppliers: SupplierPricing[]): Supplier {
-  const available = suppliers.filter((s) => s.stock > 0);
-  if (available.length === 0) return suppliers[0].supplier;
-  return available.sort((a, b) => a.cost - b.cost)[0].supplier;
-}
+export function SupplierCompetition({
+  product,
+  manualOverride,
+  selectedWinner,
+  onManualOverrideChange,
+  onWinnerChange,
+}: SupplierCompetitionProps) {
+  const apiWinner = product.supplierPricing.find((sp) => sp.isWinner)?.supplier
+    ?? product.supplierPricing[0]?.supplier
+    ?? '';
 
-function ReliabilityLight({ onTimePercent }: { onTimePercent: number }) {
-  const color = onTimePercent >= 95
-    ? 'bg-success'
-    : onTimePercent >= 85
-      ? 'bg-warning'
-      : 'bg-destructive';
-  return <div className={cn('w-2.5 h-2.5 rounded-full shrink-0', color)} />;
-}
-
-export function SupplierCompetition({ product }: SupplierCompetitionProps) {
-  const autoWinner = findWinner(product.supplierPricing);
-  const [manualOverride, setManualOverride] = useState(false);
-  const [selectedWinner, setSelectedWinner] = useState<Supplier>(autoWinner);
-
-  const currentWinner = manualOverride ? selectedWinner : autoWinner;
+  const currentWinner = manualOverride ? selectedWinner : apiWinner;
 
   return (
     <Card>
@@ -50,7 +43,7 @@ export function SupplierCompetition({ product }: SupplierCompetitionProps) {
             <div
               key={sp.supplier}
               onClick={() => {
-                if (manualOverride) setSelectedWinner(sp.supplier);
+                if (manualOverride) onWinnerChange(sp.supplier);
               }}
               className={cn(
                 'rounded-lg border p-3 transition-all',
@@ -61,22 +54,7 @@ export function SupplierCompetition({ product }: SupplierCompetitionProps) {
               )}
             >
               <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div className="cursor-help">
-                        <ReliabilityLight onTimePercent={sp.reliability.onTimePercent} />
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="text-xs space-y-1">
-                      <p><strong>Fiabilidad de {sp.supplier}</strong></p>
-                      <p>A tiempo: {sp.reliability.onTimePercent}%</p>
-                      <p>Incidencias: {sp.reliability.incidentRate}%</p>
-                      <p>Valoración: {sp.reliability.rating}/5</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  <span className="text-sm font-semibold">{sp.supplier}</span>
-                </div>
+                <span className="text-sm font-semibold">{sp.supplier}</span>
                 {isWinner && (
                   <span className="flex items-center gap-1 text-[10px] font-bold text-success uppercase tracking-wider">
                     <Trophy className="w-3 h-3" />
@@ -114,7 +92,7 @@ export function SupplierCompetition({ product }: SupplierCompetitionProps) {
                     Entrega
                   </div>
                   <span className="font-data font-semibold">
-                    {sp.deliveryDays}d
+                    {sp.deliveryDays != null ? `${sp.deliveryDays}d` : '—'}
                   </span>
                 </div>
               </div>
@@ -134,7 +112,7 @@ export function SupplierCompetition({ product }: SupplierCompetitionProps) {
           <Switch
             id="manual-override"
             checked={manualOverride}
-            onCheckedChange={setManualOverride}
+            onCheckedChange={onManualOverrideChange}
           />
         </div>
       </CardContent>

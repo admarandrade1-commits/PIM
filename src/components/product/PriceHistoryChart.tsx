@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { mockPriceHistory } from '@/data/mockPriceHistory';
-import type { Product } from '@/data/mockProducts';
+import type { Product } from '@/types/product';
 
 interface PriceHistoryChartProps {
   product: Product;

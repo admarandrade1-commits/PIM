@@ -1,15 +1,24 @@
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Save, Send } from 'lucide-react';
+import { ChevronRight, Save, Send, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import type { Product } from '@/data/mockProducts';
-import { toast } from 'sonner';
+import type { Product } from '@/types/product';
 
 interface ProductHeaderProps {
   product: Product;
+  onSaveDraft: () => void;
+  onPublish: () => void;
+  isSaving: boolean;
+  pendingImagesCount: number;
 }
 
-export function ProductHeader({ product }: ProductHeaderProps) {
+export function ProductHeader({
+  product,
+  onSaveDraft,
+  onPublish,
+  isSaving,
+  pendingImagesCount,
+}: ProductHeaderProps) {
   const navigate = useNavigate();
 
   return (
@@ -42,17 +51,30 @@ export function ProductHeader({ product }: ProductHeaderProps) {
         >
           {product.isActive ? 'Ready' : 'Draft'}
         </Badge>
+
+        {pendingImagesCount > 0 && (
+          <span className="text-xs text-muted-foreground">
+            {pendingImagesCount} imagen{pendingImagesCount !== 1 ? 'es' : ''} pendiente{pendingImagesCount !== 1 ? 's' : ''}
+          </span>
+        )}
+
         <Button
           variant="outline"
           size="sm"
-          onClick={() => toast.info('Borrador guardado')}
+          onClick={onSaveDraft}
+          disabled={isSaving}
         >
-          <Save className="w-4 h-4 mr-2" />
+          {isSaving ? (
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+          ) : (
+            <Save className="w-4 h-4 mr-2" />
+          )}
           Guardar Borrador
         </Button>
         <Button
           size="sm"
-          onClick={() => toast.success('Producto publicado')}
+          onClick={onPublish}
+          disabled={isSaving}
         >
           <Send className="w-4 h-4 mr-2" />
           Publicar

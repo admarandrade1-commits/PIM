@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchProducts, fetchProduct, updateProduct } from '@/api/products';
+import { fetchProducts, fetchProduct, updateProduct, uploadProductMedia } from '@/api/products';
 
 export function useProducts() {
   return useQuery({
@@ -21,8 +21,20 @@ export function useUpdateProduct() {
   return useMutation({
     mutationFn: ({ id, updates }: { id: string; updates: Record<string, unknown> }) =>
       updateProduct(id, updates),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['products', data.id] });
+    },
+  });
+}
+
+export function useUploadMedia() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, files }: { id: string; files: File[] }) =>
+      uploadProductMedia(id, files),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['products', variables.id] });
     },
   });
 }

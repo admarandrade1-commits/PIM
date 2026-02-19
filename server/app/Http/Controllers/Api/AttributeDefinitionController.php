@@ -11,6 +11,6 @@ class AttributeDefinitionController extends Controller
 {
     public function index()
     {
-        return AttributeDefinition::orderBy('code')->get();
+        return AttributeDefinition::orderBy('sort_order')->get();
     }
 }

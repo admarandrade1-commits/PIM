@@ -9,20 +9,29 @@ use Illuminate\Database\Eloquent\Model;
 class AttributeDefinition extends Model
 {
     protected $table = 'attribute_definitions';
-    protected $primaryKey = 'code';
-    protected $keyType = 'string';
-    public $incrementing = false;
+
+    protected $primaryKey = 'id';
+
+    protected $keyType = 'int';
+
+    public $incrementing = true;
+
     public $timestamps = false;
 
     protected $fillable = [
         'code',
+        'name',
         'type',
-        'is_required',
-        'validation_rules',
+        'options',
+        'is_variant',
+        'is_filterable',
+        'sort_order',
     ];
 
     protected $casts = [
-        'is_required' => 'boolean',
-        'validation_rules' => 'array',
+        'name'          => 'array',
+        'options'       => 'array',
+        'is_variant'    => 'boolean',
+        'is_filterable' => 'boolean',
     ];
 }

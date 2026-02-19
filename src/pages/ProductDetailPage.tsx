@@ -1,3 +1,4 @@
+import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ProductHeader } from '@/components/product/ProductHeader';
@@ -7,9 +8,11 @@ import { SupplierCompetition } from '@/components/product/SupplierCompetition';
 import { PriceHistoryChart } from '@/components/product/PriceHistoryChart';
 import { RealMarginCalculator } from '@/components/product/RealMarginCalculator';
 import { MultiWarehouseStock } from '@/components/product/MultiWarehouseStock';
-import { useProduct } from '@/hooks/useProducts';
+import { useProduct, useUpdateProduct, useUploadMedia } from '@/hooks/useProducts';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import type { Product } from '@/types/product';
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,10 +43,81 @@ export default function ProductDetailPage() {
     );
   }
 
+  return <ProductDetailContent product={product} />;
+}
+
+function ProductDetailContent({ product }: { product: Product }) {
+  const navigate = useNavigate();
+
+  // Estado de borrador — null significa "sin editar aún, usar datos del servidor"
+  const [descriptions, setDescriptions] = useState<Product['descriptions'] | null>(null);
+  const [manualOverride, setManualOverride] = useState(product.pricingMode === 'manual');
+  const [selectedWinner, setSelectedWinner] = useState('');
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
+
+  // Valores efectivos: draft tiene precedencia sobre los datos del servidor
+  const descriptionsValue = descriptions ?? product.descriptions;
+  const apiWinner = product.supplierPricing.find((sp) => sp.isWinner)?.supplier ?? '';
+  const effectiveWinner = selectedWinner || apiWinner;
+
+  const { mutateAsync: updateProduct, isPending: isUpdating } = useUpdateProduct();
+  const { mutateAsync: uploadMedia, isPending: isUploading } = useUploadMedia();
+
+  const isSaving = isUpdating || isUploading;
+
+  const handleSaveDraft = useCallback(async () => {
+    try {
+      const updatePayload: Record<string, unknown> = {
+        descriptions: {
+          es: { title: descriptionsValue.es.title, description: descriptionsValue.es.description },
+          en: { title: descriptionsValue.en.title, description: descriptionsValue.en.description },
+          fr: { title: descriptionsValue.fr.title, description: descriptionsValue.fr.description },
+        },
+      };
+
+      if (manualOverride && effectiveWinner) {
+        updatePayload.pricing_mode = 'manual';
+        updatePayload.winner_supplier_name = effectiveWinner;
+      }
+
+      // Primero metadatos, luego imágenes (secuencial para evitar registros huérfanos si falla)
+      await updateProduct({ id: product.id, updates: updatePayload });
+
+      if (pendingImages.length > 0) {
+        await uploadMedia({ id: product.id, files: pendingImages });
+        setPendingImages([]);
+      }
+
+      toast.success('Borrador guardado correctamente');
+    } catch (err) {
+      console.error('Error saving draft:', err);
+      toast.error('Error al guardar el borrador');
+    }
+  }, [product.id, descriptionsValue, manualOverride, effectiveWinner, pendingImages, updateProduct, uploadMedia]);
+
+  const handlePublish = useCallback(async () => {
+    try {
+      await updateProduct({ id: product.id, updates: { status: 'active' } });
+      toast.success('Producto publicado');
+    } catch {
+      toast.error('Error al publicar el producto');
+    }
+  }, [product.id, updateProduct]);
+
+  const handleAddImages = useCallback((files: File[]) => {
+    setPendingImages((prev) => [...prev, ...files]);
+  }, []);
+
   return (
     <MainLayout>
       <div className="flex flex-col h-full">
-        <ProductHeader product={product} />
+        <ProductHeader
+          product={product}
+          onSaveDraft={handleSaveDraft}
+          onPublish={handlePublish}
+          isSaving={isSaving}
+          pendingImagesCount={pendingImages.length}
+        />
         <div className="flex-1 overflow-auto">
           <div className="grid grid-cols-[1fr_2fr_1fr] gap-4 p-4 min-h-full">
             <aside className="space-y-4">
@@ -51,11 +125,23 @@ export default function ProductDetailPage() {
               <RealMarginCalculator product={product} />
             </aside>
             <section className="space-y-4">
-              <ProductContent product={product} />
+              <ProductContent
+                product={product}
+                descriptions={descriptionsValue}
+                onDescriptionsChange={setDescriptions}
+                pendingImages={pendingImages}
+                onAddImages={handleAddImages}
+              />
               <PriceHistoryChart product={product} />
             </section>
             <aside className="space-y-4">
-              <SupplierCompetition product={product} />
+              <SupplierCompetition
+                product={product}
+                manualOverride={manualOverride}
+                selectedWinner={effectiveWinner}
+                onManualOverrideChange={setManualOverride}
+                onWinnerChange={setSelectedWinner}
+              />
               <MultiWarehouseStock product={product} />
             </aside>
           </div>

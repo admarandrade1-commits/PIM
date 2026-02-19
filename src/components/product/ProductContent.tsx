@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { ImagePlus, GripVertical, Sparkles, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -7,10 +7,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import type { Product } from '@/data/mockProducts';
+import type { Product } from '@/types/product';
 
 interface ProductContentProps {
   product: Product;
+  descriptions: Product['descriptions'];
+  onDescriptionsChange: (d: Product['descriptions']) => void;
+  pendingImages: File[];
+  onAddImages: (files: File[]) => void;
 }
 
 type Lang = 'es' | 'en' | 'fr';
@@ -22,23 +26,43 @@ const langLabels: Record<Lang, string> = {
 };
 
 const aiDescriptions: Record<Lang, string> = {
-  es: 'Descubre el rendimiento sin compromisos con este dispositivo de última generación. Su diseño premium combina potencia bruta con una experiencia visual inmersiva gracias a su pantalla OLED de alta resolución. Ideal para profesionales y entusiastas que buscan lo mejor del mercado. Disfruta de una autonomía excepcional y conectividad avanzada. Disponible en DiscoAzul con envío rápido y garantía oficial.',
-  en: 'Experience uncompromising performance with this cutting-edge device. Its premium design combines raw power with an immersive visual experience thanks to its high-resolution OLED display. Perfect for professionals and enthusiasts seeking the best on the market. Enjoy exceptional battery life and advanced connectivity. Available at DiscoAzul with fast shipping and official warranty.',
-  fr: 'Découvrez des performances sans compromis avec cet appareil de dernière génération. Son design premium combine puissance brute et expérience visuelle immersive grâce à son écran OLED haute résolution. Idéal pour les professionnels et passionnés à la recherche du meilleur. Profitez d\'une autonomie exceptionnelle et d\'une connectivité avancée. Disponible sur DiscoAzul avec livraison rapide et garantie officielle.',
+  es: 'Descubre el rendimiento sin compromisos con este dispositivo de última generación. Su diseño premium combina potencia bruta con una experiencia visual inmersiva gracias a su pantalla OLED de alta resolución. Ideal para profesionales y entusiastas que buscan lo mejor del mercado. Disfruta de una autonomía excepcional y conectividad avanzada.',
+  en: 'Experience uncompromising performance with this cutting-edge device. Its premium design combines raw power with an immersive visual experience thanks to its high-resolution OLED display. Perfect for professionals and enthusiasts seeking the best on the market. Enjoy exceptional battery life and advanced connectivity.',
+  fr: 'Découvrez des performances sans compromis avec cet appareil de dernière génération. Son design premium combine puissance brute et expérience visuelle immersive grâce à son écran OLED haute résolution. Idéal pour les professionnels et passionnés à la recherche du meilleur. Profitez d\'une autonomie exceptionnelle et d\'une connectivité avancée.',
 };
 
-export function ProductContent({ product }: ProductContentProps) {
+export function ProductContent({
+  product,
+  descriptions,
+  onDescriptionsChange,
+  pendingImages,
+  onAddImages,
+}: ProductContentProps) {
   const [activeLang, setActiveLang] = useState<Lang>('es');
   const [isGenerating, setIsGenerating] = useState<Lang | 'all' | null>(null);
-  const [descriptions, setDescriptions] = useState(product.descriptions);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleTitleChange = (lang: Lang, value: string) => {
+    onDescriptionsChange({
+      ...descriptions,
+      [lang]: { ...descriptions[lang], title: value },
+    });
+  };
+
+  const handleDescriptionChange = (lang: Lang, value: string) => {
+    onDescriptionsChange({
+      ...descriptions,
+      [lang]: { ...descriptions[lang], description: value },
+    });
+  };
 
   const handleAiGenerate = (lang: Lang) => {
     setIsGenerating(lang);
     setTimeout(() => {
-      setDescriptions((prev) => ({
-        ...prev,
-        [lang]: { ...prev[lang], description: aiDescriptions[lang] },
-      }));
+      onDescriptionsChange({
+        ...descriptions,
+        [lang]: { ...descriptions[lang], description: aiDescriptions[lang] },
+      });
       setIsGenerating(null);
       toast.success(`Descripción en ${langLabels[lang]} generada con IA`);
     }, 2000);
@@ -47,7 +71,7 @@ export function ProductContent({ product }: ProductContentProps) {
   const handleGenerateAll = () => {
     setIsGenerating('all');
     setTimeout(() => {
-      setDescriptions({
+      onDescriptionsChange({
         es: { ...descriptions.es, description: aiDescriptions.es },
         en: { ...descriptions.en, description: aiDescriptions.en },
         fr: { ...descriptions.fr, description: aiDescriptions.fr },
@@ -57,11 +81,31 @@ export function ProductContent({ product }: ProductContentProps) {
     }, 3000);
   };
 
-  const galleryImages = [product.thumbnail, '/placeholder.svg', '/placeholder.svg', '/placeholder.svg', '/placeholder.svg', '/placeholder.svg'];
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length > 0) {
+      onAddImages(files);
+    }
+    // Reset para poder seleccionar el mismo archivo de nuevo
+    e.target.value = '';
+  };
+
+  // Galería: imágenes del servidor + previews locales de archivos pendientes
+  const serverImages = product.media.length > 0
+    ? product.media.map((m) => ({ url: m.url, isCover: m.isCover, isPending: false }))
+    : [{ url: product.thumbnail, isCover: true, isPending: false }];
+
+  const pendingPreviews = pendingImages.map((f) => ({
+    url: URL.createObjectURL(f),
+    isCover: false,
+    isPending: true,
+  }));
+
+  const allImages = [...serverImages, ...pendingPreviews];
 
   return (
     <div className="space-y-4">
-      {/* Multi-language descriptions */}
+      {/* Descripciones multiidioma */}
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
@@ -83,10 +127,7 @@ export function ProductContent({ product }: ProductContentProps) {
           </div>
         </CardHeader>
         <CardContent>
-          <Tabs
-            value={activeLang}
-            onValueChange={(v) => setActiveLang(v as Lang)}
-          >
+          <Tabs value={activeLang} onValueChange={(v) => setActiveLang(v as Lang)}>
             <TabsList className="mb-4">
               {(Object.keys(langLabels) as Lang[]).map((lang) => (
                 <TabsTrigger key={lang} value={lang} className="text-xs">
@@ -99,7 +140,11 @@ export function ProductContent({ product }: ProductContentProps) {
               <TabsContent key={lang} value={lang} className="space-y-4 mt-0">
                 <div className="space-y-2">
                   <Label className="text-xs text-muted-foreground">Título</Label>
-                  <Input defaultValue={descriptions[lang].title} className="h-9" />
+                  <Input
+                    value={descriptions[lang].title}
+                    onChange={(e) => handleTitleChange(lang, e.target.value)}
+                    className="h-9"
+                  />
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -121,12 +166,7 @@ export function ProductContent({ product }: ProductContentProps) {
                   </div>
                   <Textarea
                     value={descriptions[lang].description}
-                    onChange={(e) =>
-                      setDescriptions((prev) => ({
-                        ...prev,
-                        [lang]: { ...prev[lang], description: e.target.value },
-                      }))
-                    }
+                    onChange={(e) => handleDescriptionChange(lang, e.target.value)}
                     rows={4}
                     className="resize-none"
                   />
@@ -137,33 +177,60 @@ export function ProductContent({ product }: ProductContentProps) {
         </CardContent>
       </Card>
 
-      {/* Media Gallery */}
+      {/* Galería de Medios */}
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold">Galería de Medios</CardTitle>
-            <span className="text-xs text-muted-foreground">{galleryImages.length} imágenes</span>
+            <span className="text-xs text-muted-foreground">
+              {product.media.length > 0 ? product.media.length : 1} guardada{(product.media.length !== 1) ? 's' : ''}
+              {pendingImages.length > 0 && (
+                <> + {pendingImages.length} pendiente{pendingImages.length !== 1 ? 's' : ''}</>
+              )}
+            </span>
           </div>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-3 gap-3">
-            {galleryImages.map((img, i) => (
-              <div key={i} className="relative group aspect-square rounded-lg border border-border bg-muted overflow-hidden cursor-grab">
-                <img src={img} alt={`Imagen ${i + 1}`} className="w-full h-full object-cover" />
+            {allImages.map((img, i) => (
+              <div
+                key={i}
+                className="relative group aspect-square rounded-lg border border-border bg-muted overflow-hidden"
+              >
+                <img
+                  src={img.url}
+                  alt={`Imagen ${i + 1}`}
+                  className="w-full h-full object-cover"
+                />
                 <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors flex items-center justify-center">
                   <GripVertical className="w-5 h-5 text-foreground/0 group-hover:text-foreground/40 transition-colors" />
                 </div>
-                {i === 0 && (
+                {img.isCover && (
                   <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-primary text-primary-foreground text-[10px] font-semibold rounded">
                     Principal
                   </span>
                 )}
+                {img.isPending && (
+                  <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-warning text-warning-foreground text-[10px] font-semibold rounded">
+                    Pendiente
+                  </span>
+                )}
               </div>
             ))}
-            <button className="aspect-square rounded-lg border-2 border-dashed border-border hover:border-primary/50 bg-muted/30 flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-primary transition-colors">
+
+            {/* Botón de añadir imagen */}
+            <label className="aspect-square rounded-lg border-2 border-dashed border-border hover:border-primary/50 bg-muted/30 flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-primary transition-colors cursor-pointer">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/jpg,image/png,image/webp"
+                multiple
+                className="hidden"
+                onChange={handleFileChange}
+              />
               <ImagePlus className="w-5 h-5" />
               <span className="text-[10px] font-medium">Añadir</span>
-            </button>
+            </label>
           </div>
         </CardContent>
       </Card>

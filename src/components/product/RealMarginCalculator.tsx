@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import type { Product } from '@/data/mockProducts';
+import type { Product } from '@/types/product';
 
 interface RealMarginCalculatorProps {
   product: Product;
