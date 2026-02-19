@@ -8,7 +8,7 @@ import { ExportDialog } from '@/components/catalog/ExportDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useProducts, useUpdateProduct } from '@/hooks/useProducts';
-import type { Product } from '@/data/mockProducts';
+import type { Product } from '@/types/product';
 import { toast } from 'sonner';
 
 export default function CatalogPage() {

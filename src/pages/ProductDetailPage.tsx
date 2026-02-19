@@ -47,8 +47,6 @@ export default function ProductDetailPage() {
 }
 
 function ProductDetailContent({ product }: { product: Product }) {
-  const navigate = useNavigate();
-
   // Estado de borrador — null significa "sin editar aún, usar datos del servidor"
   const [descriptions, setDescriptions] = useState<Product['descriptions'] | null>(null);
   const [manualOverride, setManualOverride] = useState(product.pricingMode === 'manual');
@@ -75,8 +73,8 @@ function ProductDetailContent({ product }: { product: Product }) {
         },
       };
 
+      updatePayload.pricing_mode = manualOverride ? 'manual' : 'auto';
       if (manualOverride && effectiveWinner) {
-        updatePayload.pricing_mode = 'manual';
         updatePayload.winner_supplier_name = effectiveWinner;
       }
 
@@ -103,6 +101,23 @@ function ProductDetailContent({ product }: { product: Product }) {
       toast.error('Error al publicar el producto');
     }
   }, [product.id, updateProduct]);
+
+  const handleManualOverrideChange = useCallback(
+    (value: boolean) => {
+      setManualOverride(value);
+      if (!value) {
+        // Al desactivar el override manual, seleccionar automáticamente el proveedor de menor coste
+        const cheapest = product.supplierPricing.reduce<typeof product.supplierPricing[number] | null>(
+          (best, sp) => (best === null || sp.cost < best.cost ? sp : best),
+          null
+        );
+        if (cheapest) {
+          setSelectedWinner(cheapest.supplier);
+        }
+      }
+    },
+    [product.supplierPricing]
+  );
 
   const handleAddImages = useCallback((files: File[]) => {
     setPendingImages((prev) => [...prev, ...files]);
@@ -139,7 +154,7 @@ function ProductDetailContent({ product }: { product: Product }) {
                 product={product}
                 manualOverride={manualOverride}
                 selectedWinner={effectiveWinner}
-                onManualOverrideChange={setManualOverride}
+                onManualOverrideChange={handleManualOverrideChange}
                 onWinnerChange={setSelectedWinner}
               />
               <MultiWarehouseStock product={product} />

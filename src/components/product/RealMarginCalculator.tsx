@@ -10,8 +10,14 @@ interface RealMarginCalculatorProps {
 }
 
 export function RealMarginCalculator({ product }: RealMarginCalculatorProps) {
-  const [logisticsPercent, setLogisticsPercent] = useState(4);
-  const [handlingPercent, setHandlingPercent] = useState(2);
+  const [logisticsPercent, setLogisticsPercent] = useState(() => {
+    const saved = localStorage.getItem('pim.marginCalc.logistics');
+    return saved !== null ? parseFloat(saved) : 4;
+  });
+  const [handlingPercent, setHandlingPercent] = useState(() => {
+    const saved = localStorage.getItem('pim.marginCalc.handling');
+    return saved !== null ? parseFloat(saved) : 2;
+  });
 
   const logisticsCost = product.costPrice * (logisticsPercent / 100);
   const handlingCost = product.costPrice * (handlingPercent / 100);
@@ -73,11 +79,11 @@ export function RealMarginCalculator({ product }: RealMarginCalculatorProps) {
         <div className="space-y-2">
           <div>
             <Label className="text-[10px] text-muted-foreground">Logística: {logisticsPercent}%</Label>
-            <Slider value={[logisticsPercent]} onValueChange={([v]) => setLogisticsPercent(v)} min={0} max={15} step={0.5} className="mt-1" />
+            <Slider value={[logisticsPercent]} onValueChange={([v]) => { setLogisticsPercent(v); localStorage.setItem('pim.marginCalc.logistics', String(v)); }} min={0} max={15} step={0.5} className="mt-1" />
           </div>
           <div>
             <Label className="text-[10px] text-muted-foreground">Manipulación: {handlingPercent}%</Label>
-            <Slider value={[handlingPercent]} onValueChange={([v]) => setHandlingPercent(v)} min={0} max={10} step={0.5} className="mt-1" />
+            <Slider value={[handlingPercent]} onValueChange={([v]) => { setHandlingPercent(v); localStorage.setItem('pim.marginCalc.handling', String(v)); }} min={0} max={10} step={0.5} className="mt-1" />
           </div>
         </div>
       </CardContent>

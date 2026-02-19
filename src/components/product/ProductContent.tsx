@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { ImagePlus, GripVertical, Sparkles, Loader2 } from 'lucide-react';
+import { ImagePlus, GripVertical, Sparkles, Loader2, ImageIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -90,15 +90,19 @@ export function ProductContent({
     e.target.value = '';
   };
 
-  // Galería: imágenes del servidor + previews locales de archivos pendientes
-  const serverImages = product.media.length > 0
-    ? product.media.map((m) => ({ url: m.url, isCover: m.isCover, isPending: false }))
-    : [{ url: product.thumbnail, isCover: true, isPending: false }];
+  // Galería: solo imágenes reales del servidor (media[]). No se usa thumbnail como
+  // fallback porque puede ser null o el placeholder SVG, ambos causarían errores de
+  // imagen corrupta en el navegador.
+  const serverImages = product.media.map((m) => ({
+    url: m.url,
+    isCover: m.isCover,
+    isPending: false as const,
+  }));
 
   const pendingPreviews = pendingImages.map((f) => ({
     url: URL.createObjectURL(f),
     isCover: false,
-    isPending: true,
+    isPending: true as const,
   }));
 
   const allImages = [...serverImages, ...pendingPreviews];
@@ -183,7 +187,9 @@ export function ProductContent({
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold">Galería de Medios</CardTitle>
             <span className="text-xs text-muted-foreground">
-              {product.media.length > 0 ? product.media.length : 1} guardada{(product.media.length !== 1) ? 's' : ''}
+              {product.media.length > 0
+                ? `${product.media.length} guardada${product.media.length !== 1 ? 's' : ''}`
+                : 'Sin imágenes guardadas'}
               {pendingImages.length > 0 && (
                 <> + {pendingImages.length} pendiente{pendingImages.length !== 1 ? 's' : ''}</>
               )}
@@ -199,8 +205,12 @@ export function ProductContent({
               >
                 <img
                   src={img.url}
-                  alt={`Imagen ${i + 1}`}
+                  alt=""
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    // Ocultar la imagen rota y mostrar el placeholder del contenedor
+                    e.currentTarget.style.display = 'none';
+                  }}
                 />
                 <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors flex items-center justify-center">
                   <GripVertical className="w-5 h-5 text-foreground/0 group-hover:text-foreground/40 transition-colors" />
@@ -217,6 +227,14 @@ export function ProductContent({
                 )}
               </div>
             ))}
+
+            {/* Estado vacío: se muestra cuando no hay imágenes guardadas ni pendientes */}
+            {allImages.length === 0 && (
+              <div className="col-span-3 aspect-[3/1] rounded-lg border border-dashed border-border bg-muted/30 flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                <ImageIcon className="w-8 h-8 text-muted-foreground/40" />
+                <span className="text-xs">Este producto no tiene imágenes todavía</span>
+              </div>
+            )}
 
             {/* Botón de añadir imagen */}
             <label className="aspect-square rounded-lg border-2 border-dashed border-border hover:border-primary/50 bg-muted/30 flex flex-col items-center justify-center gap-1 text-muted-foreground hover:text-primary transition-colors cursor-pointer">

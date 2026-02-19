@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, ChevronRight } from 'lucide-react';
+import { AlertTriangle, ChevronRight, ImageIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { StockBar } from './StockBar';
 import { SupplierBadge } from './SupplierBadge';
 import { EditablePrice } from './EditablePrice';
-import type { Product } from '@/data/mockProducts';
+import type { Product } from '@/types/product';
 
 interface ProductTableProps {
   products: Product[];
@@ -117,11 +117,22 @@ export function ProductTable({
               </td>
               <td className="px-2 py-1.5">
                 <div className="w-8 h-8 rounded bg-muted flex items-center justify-center overflow-hidden">
-                  <img
-                    src={product.thumbnail}
-                    alt=""
-                    className="w-full h-full object-cover"
-                  />
+                  {product.thumbnail ? (
+                    <img
+                      src={product.thumbnail}
+                      alt=""
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                        const parent = e.currentTarget.parentElement;
+                        if (parent) {
+                          parent.dataset.imgFailed = 'true';
+                        }
+                      }}
+                    />
+                  ) : (
+                    <ImageIcon className="w-4 h-4 text-muted-foreground/40" />
+                  )}
                 </div>
               </td>
               <td className="px-2 py-1.5">

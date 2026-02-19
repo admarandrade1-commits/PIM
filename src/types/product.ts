@@ -30,7 +30,7 @@ export interface Product {
   name: string;
   brand: string;
   category: string;
-  thumbnail: string;
+  thumbnail: string | null;
   mainSupplier: string;
   costPrice: number;
   salePrice: number;

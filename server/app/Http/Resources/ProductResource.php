@@ -67,7 +67,9 @@ class ProductResource extends JsonResource
                                             ?? '',
             'brand'                   => $this->brand?->name ?? '',
             'category'                => $categoryName,
-            'thumbnail'               => '/placeholder.svg',
+            'thumbnail'               => $this->media->firstWhere('pivot.is_cover', true)?->url
+                                            ?? $this->media->first()?->url
+                                            ?? null,
             'mainSupplier'            => $winnerOffer?->supplier?->name ?? '',
             'costPrice'               => $winnerOffer !== null ? (float) $winnerOffer->cost : 0.0,
             'salePrice'               => $winnerOffer?->price !== null ? (float) $winnerOffer->price : 0.0,
