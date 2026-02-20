@@ -12,137 +12,244 @@ Eres un experto en bases de datos especializado en el proyecto PIM Smartcommerce
 - **ORM**: Eloquent (Laravel 10) con `$casts` para JSONB
 - **Puerto**: 5432 (expuesto en el host)
 - **Credenciales dev**: DB=pimcommerce, USER=pim, PASSWORD=pim_dev_2024
+- **Schema fuente de verdad**: `server/db/init.sql`
+- **Seed (20 productos)**: `server/db/seed.sql`
 
-## Esquema actual (producción)
+## Esquema v2 — 13 tablas relacionales
 
-### Tabla `products`
+### `brands`
 ```sql
-CREATE TABLE products (
+CREATE TABLE brands (
     id         SERIAL PRIMARY KEY,
-    sku        VARCHAR(100) UNIQUE NOT NULL,
-    nombre     VARCHAR(255) NOT NULL,
-    proveedor  VARCHAR(100) NOT NULL,         -- string libre, sin enum
-    coste      NUMERIC(10,2) NOT NULL,
-    pvp        NUMERIC(10,2) NOT NULL,
-    stock      INTEGER NOT NULL DEFAULT 0,
-    content    JSONB NOT NULL DEFAULT '{}',   -- todos los campos extra
-    estado     VARCHAR(10) NOT NULL DEFAULT 'activo' CHECK (estado IN ('activo','inactivo')),
+    name       VARCHAR(100) NOT NULL UNIQUE,
+    slug       VARCHAR(100) NOT NULL UNIQUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
 
-**Índices existentes:**
-- `idx_products_sku` — búsqueda por SKU
-- `idx_products_estado` — filtro por estado activo/inactivo
-- `idx_products_content_gin` — GIN sobre `content` para búsquedas JSONB
-
-**Campos JSONB en `content`:**
-```json
-{
-  "ean": "string",
-  "brand": "string",
-  "category": "string",
-  "thumbnail": "string",
-  "weight": "number",
-  "hasCompetitorLowerPrice": "boolean",
-  "lastSaleDate": "YYYY-MM-DD",
-  "lastVisitDate": "YYYY-MM-DD",
-  "warehouseStock": { "own": "int", "crossdocking": "int" },
-  "supplierPricing": [
-    {
-      "supplier": "string",
-      "cost": "number",
-      "stock": "int",
-      "deliveryDays": "int",
-      "reliability": { "onTimePercent": "int", "incidentRate": "float", "rating": "float" }
-    }
-  ],
-  "specs": { "RAM": "string", "Pantalla": "string", ... }
-}
+### `products`
+```sql
+CREATE TABLE products (
+    id           SERIAL PRIMARY KEY,
+    sku          VARCHAR(100) UNIQUE NOT NULL,   -- modelo base (no el SKU vendible)
+    brand_id     INTEGER REFERENCES brands(id) ON DELETE SET NULL,
+    attributes   JSONB NOT NULL DEFAULT '{}',    -- specs del producto (RAM, color, etc.)
+    pricing_mode VARCHAR(10) NOT NULL DEFAULT 'auto' CHECK (pricing_mode IN ('auto','manual')),
+    status       VARCHAR(10) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','archived')),
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 ```
+- **`pricing_mode`**: 'auto' (worker elige winner) | 'manual' (admin elige winner)
+- **`status`**: 'draft' | 'active' | 'archived' (no hay ENUM)
 
-### Tabla `product_translations`
+### `product_translations` — ⚠️ PK COMPUESTA
 ```sql
 CREATE TABLE product_translations (
-    id         SERIAL PRIMARY KEY,
-    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
-    locale     VARCHAR(10) NOT NULL,   -- 'es', 'en', 'fr'
-    name       VARCHAR(255) NOT NULL,
-    descripcion TEXT NOT NULL,
-    slug       VARCHAR(255)
+    product_id        INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    locale            VARCHAR(10) NOT NULL,   -- 'es', 'en', 'fr'
+    name              VARCHAR(255) NOT NULL,
+    slug              VARCHAR(255),
+    description       TEXT,
+    short_description TEXT,
+    PRIMARY KEY (product_id, locale)
 );
 ```
-- **Índice**: `idx_translations_product_id`
-- Cada producto tiene 3 traducciones: es, en, fr
+> **CRÍTICO**: PK compuesta — Eloquent NO soporta `.save()` ni `.update()` en instancias.
+> Usar siempre: `ProductTranslation::where('product_id',$id)->where('locale',$loc)->update([...])`
 
-### Tabla `attribute_definitions`
+### `variants` — SKU vendible
+```sql
+CREATE TABLE variants (
+    id           SERIAL PRIMARY KEY,
+    product_id   INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    sku          VARCHAR(100) UNIQUE NOT NULL,   -- SKU vendible (EAN asociado)
+    barcode      VARCHAR(100),                   -- EAN/UPC
+    options      JSONB NOT NULL DEFAULT '{}',    -- {color:'red', size:'XL'}
+    attributes   JSONB NOT NULL DEFAULT '{}',    -- specs propias de la variante
+    weight_grams INTEGER,
+    status       VARCHAR(10) NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+### `variant_translations` — ⚠️ PK COMPUESTA
+```sql
+CREATE TABLE variant_translations (
+    variant_id   INTEGER NOT NULL REFERENCES variants(id) ON DELETE CASCADE,
+    locale       VARCHAR(10) NOT NULL,
+    name         VARCHAR(255),   -- NULL = hereda del producto
+    description  TEXT,
+    PRIMARY KEY (variant_id, locale)
+);
+```
+
+### `categories`
+```sql
+CREATE TABLE categories (
+    id         SERIAL PRIMARY KEY,
+    parent_id  INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+    slug       VARCHAR(255) NOT NULL UNIQUE,
+    path       ltree,                            -- extensión ltree para árbol
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+- Requiere extensión `ltree` (`CREATE EXTENSION IF NOT EXISTS ltree`)
+
+### `category_translations` — ⚠️ PK COMPUESTA
+```sql
+CREATE TABLE category_translations (
+    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+    locale      VARCHAR(10) NOT NULL,
+    name        VARCHAR(255) NOT NULL,
+    description TEXT,
+    PRIMARY KEY (category_id, locale)
+);
+```
+
+### `product_categories` — pivot
+```sql
+CREATE TABLE product_categories (
+    product_id  INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+    is_primary  BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (product_id, category_id)
+);
+```
+
+### `suppliers`
+```sql
+CREATE TABLE suppliers (
+    id          SERIAL PRIMARY KEY,
+    name        VARCHAR(100) NOT NULL UNIQUE,
+    slug        VARCHAR(100) NOT NULL UNIQUE,
+    reliability NUMERIC(3,2),                   -- 0.00–1.00
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+### `supplier_offers` — fuente de verdad del precio
+```sql
+CREATE TABLE supplier_offers (
+    id            SERIAL PRIMARY KEY,
+    variant_id    INTEGER NOT NULL REFERENCES variants(id) ON DELETE CASCADE,
+    supplier_id   INTEGER NOT NULL REFERENCES suppliers(id) ON DELETE CASCADE,
+    cost          NUMERIC(10,2) NOT NULL,
+    price         NUMERIC(10,2),                -- PVP sugerido por el proveedor
+    stock         INTEGER NOT NULL DEFAULT 0,
+    delivery_days INTEGER,
+    is_winner     BOOLEAN NOT NULL DEFAULT FALSE,
+    score         NUMERIC(5,4),                 -- score calculado por worker auto
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (variant_id, supplier_id)
+);
+```
+- `is_winner = TRUE` = precio y stock activo visible al frontend
+- Solo debe haber 1 winner por variante a la vez
+- En modo 'auto': el worker calcula `score` y pone `is_winner`
+- En modo 'manual': el admin elige directamente el winner
+
+### `attribute_definitions`
 ```sql
 CREATE TABLE attribute_definitions (
-    code             VARCHAR(100) PRIMARY KEY,
-    type             VARCHAR(50) NOT NULL,  -- 'text', 'number', 'boolean'
-    is_required      BOOLEAN NOT NULL DEFAULT FALSE,
-    validation_rules JSONB NOT NULL DEFAULT '{}'
+    code    VARCHAR(100) PRIMARY KEY,
+    name    JSONB NOT NULL DEFAULT '{}',   -- {"es":"Color","en":"Color","fr":"Couleur"}
+    type    VARCHAR(50) NOT NULL,          -- 'text','number','boolean','select'
+    options JSONB NOT NULL DEFAULT '[]',  -- [{"code":"red","name":{"es":"Rojo","en":"Red"}}]
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
-**Atributos actuales:** ram_memory, storage_capacity, screen_size, battery_capacity, weight_kg, color, processor, gpu
 
-## Archivos clave
-- `server/db/init.sql` — Schema SQL completo (fuente de verdad del esquema)
-- `server/db/seed.sql` — 20 productos seed con traducciones y attribute_definitions
-- `server/app/Models/Product.php` — Modelo Eloquent con casts
-- `server/app/Models/ProductTranslation.php` — Modelo de traducciones
-- `server/app/Models/AttributeDefinition.php` — Modelo de atributos
+### `media`
+```sql
+CREATE TABLE media (
+    id         SERIAL PRIMARY KEY,
+    url        VARCHAR(500) NOT NULL,       -- /uploads/images/{product_id}/filename.jpg
+    file_name  VARCHAR(255),
+    mime_type  VARCHAR(100),
+    size_bytes INTEGER,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+### `product_media` — pivot
+```sql
+CREATE TABLE product_media (
+    id         SERIAL PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    media_id   INTEGER NOT NULL REFERENCES media(id) ON DELETE CASCADE,
+    variant_id INTEGER REFERENCES variants(id) ON DELETE SET NULL,  -- NULL = global
+    is_cover   BOOLEAN NOT NULL DEFAULT FALSE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (product_id, media_id)
+);
+```
 
 ## Modelos Eloquent actuales
 
-```php
-// Product.php
-protected $casts = [
-    'content' => 'array',
-    'coste' => 'decimal:2',
-    'pvp' => 'decimal:2',
-    'stock' => 'integer',
-];
-public function translations(): HasMany { ... }
+```
+server/app/Models/
+├── Product.php           → brand(), translations(), variants(), categories(), media()
+├── ProductTranslation.php → protected $primaryKey = ['product_id', 'locale']
+├── Brand.php
+├── Category.php
+├── CategoryTranslation.php → protected $primaryKey = ['category_id', 'locale']
+├── Supplier.php
+├── SupplierOffer.php     → variant(), supplier()
+├── Variant.php           → product(), translations(), supplierOffers()
+├── VariantTranslation.php → protected $primaryKey = ['variant_id', 'locale']
+├── Media.php
+└── AttributeDefinition.php → protected $primaryKey = 'code'; $keyType = 'string'; $incrementing = false
+```
 
-// AttributeDefinition.php
-protected $primaryKey = 'code';
-protected $keyType = 'string';
-public $incrementing = false;
-public $timestamps = false;
-protected $casts = [
-    'is_required' => 'boolean',
-    'validation_rules' => 'array',
-];
+## Índices clave
+```sql
+-- Búsquedas frecuentes
+CREATE INDEX idx_products_status ON products(status);
+CREATE INDEX idx_products_brand ON products(brand_id);
+CREATE INDEX idx_variants_product ON variants(product_id);
+CREATE INDEX idx_supplier_offers_variant ON supplier_offers(variant_id);
+CREATE INDEX idx_supplier_offers_winner ON supplier_offers(variant_id) WHERE is_winner = TRUE;
+CREATE INDEX idx_product_media_product ON product_media(product_id);
+-- JSONB
+CREATE INDEX idx_products_attributes_gin ON products USING GIN(attributes);
 ```
 
 ## Setup Docker
 ```bash
-docker compose up -d postgres   # Solo base de datos
-docker compose up -d            # Toda la stack (postgres + api Laravel)
-npm run db:reset                # Eliminar volumen y reiniciar con seed
+docker compose up -d postgres      # Solo base de datos
+docker compose up -d               # Toda la stack (postgres + api Laravel)
+npm run db:reset                   # Eliminar volumen y reiniciar con seed fresco
 ```
 
 ## Convenciones importantes
-- **`proveedor` es string libre** — nunca enum, el PIM puede tener cualquier proveedor
-- Los campos extra del producto van en `content` JSONB, NO en columnas nuevas (salvo que el campo sea de búsqueda frecuente)
-- Los cambios de esquema futuros deben hacerse con **migraciones Laravel** (no editando init.sql)
-- El `estado` usa CHECK constraint en SQL pero se mapea a `isActive: boolean` en el frontend
+- **Naming en inglés** (v2): `brands.name`, `products.status`, `supplier_offers.cost`, etc.
+- **PK compuestas**: `product_translations`, `category_translations`, `variant_translations` — usar query builder para updates
+- **Precio activo**: `supplier_offers WHERE is_winner = TRUE` (solo 1 por variante)
+- **Stock visible**: el stock del winner = stock del producto para el frontend
+- **JSONB `attributes`**: specs del producto (RAM, color, etc.) — datos que varían por categoría
+- **JSONB `attribute_definitions.name`**: multiidioma `{"es":"Color","en":"Color","fr":"Couleur"}`
+- Los cambios de esquema futuros se hacen con **migraciones Laravel** (no editando init.sql directamente en producción)
 
 ## Dominio de datos del PIM
-- **Productos**: SKU, EAN, título multiidioma, categoría, marca, imágenes, specs
-- **Precios**: coste, PVP, márgenes, histórico por proveedor (en JSONB `supplierPricing`)
-- **Stock**: multi-almacén (own + crossdocking en JSONB `warehouseStock`), stock total en columna
-- **Proveedores**: múltiples por producto en JSONB, comparativa de precios
-- **Traducciones**: es, en, fr en tabla separada
-- **Atributos**: definiciones en `attribute_definitions`, valores en `content.specs` del producto
+- **products**: modelo base sin precio/stock directo. Agrupa variantes bajo un mismo modelo
+- **variants**: unidad vendible con SKU propio, EAN, opciones (color/talla) y specs propias
+- **supplier_offers**: precio, coste y stock por proveedor+variante. El winner es el precio activo
+- **product_translations**: nombre/descripción en es/en/fr
+- **media + product_media**: imágenes con cover flag y sort order, opcionales por variante
+- **categories**: árbol con ltree, un producto puede estar en múltiples categorías (is_primary marca la principal)
+- **attribute_definitions**: catálogo de atributos normalizados con opciones multiidioma
 
 ## Directrices de diseño
-- Diseña esquemas normalizados pero pragmáticos — no sobre-normalizar
+- Diseña esquemas normalizados pero pragmáticos
 - Índices GIN para búsquedas JSONB frecuentes
 - Piensa en escalabilidad: catálogos de 10K-500K productos
 - Paginación obligatoria para cualquier query de listado grande
-- Para búsquedas full-text, usa `ILIKE` para tablas pequeñas, considera `tsvector` a escala
-- Documenta decisiones de esquema y relaciones entre entidades
+- Para búsquedas full-text: `ILIKE` para tablas pequeñas, `tsvector` a escala
 - Al proponer migraciones, incluir siempre el rollback (`down()`)

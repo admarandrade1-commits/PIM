@@ -1,47 +1,141 @@
 # PIM Smartcommerce
 
-## PARA LEVANTARLO
+Product Information Management system — catálogo de productos multiproveedor con precios, stock, traducciones y gestión de medios.
 
-```
-npm run db:up
-npm run server:build
-npm run server:up
-npm run build
-npm run dev:all
-```
+## Stack tecnológico
 
-192.168.1.180:8081
+| Capa | Tecnología | Puerto |
+|------|-----------|--------|
+| Frontend | React 18 + TypeScript + Vite + shadcn-ui + Tailwind | 8080 |
+| Backend | PHP 8.2 + Laravel 10 (Docker) | 3001 |
+| Base de datos | PostgreSQL 16 (Docker) | 5432 |
 
-## Project info
+## Levantar el proyecto
 
-Product Information Management system.
-
-## How can I edit this code?
-
-**Use your preferred IDE**
-
-Clone this repo and push changes. The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd PIM-Smartcommerce
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+### Primera vez (build completo)
+```bash
+npm run db:up          # Levanta contenedor PostgreSQL
+npm run server:build   # Build imagen Docker de la API Laravel
+npm run server:up      # Levanta contenedor de la API
+npm install            # Instala dependencias frontend
+npm run dev:all        # Arranca frontend + backend juntos
 ```
 
-## What technologies are used for this project?
+### Desarrollo diario
+```bash
+npm run dev:all        # Arranca frontend (Vite :8080) + backend (Laravel :3001)
+```
 
-This project is built with:
+### Reset de base de datos
+```bash
+npm run db:reset       # Elimina volumen y reinicia con seed fresco (20 productos)
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Hot-swap de archivos PHP (sin rebuild)
+```bash
+docker cp server/app/Http/Controllers/Api/ProductController.php \
+  pimcommerce-api-1:/app/app/Http/Controllers/Api/ProductController.php
+```
+Rebuild completo solo necesario cuando cambia `Dockerfile` o `composer.json`.
+
+## Estructura del proyecto
+
+```
+PIMcommerce/
+├── src/                          # Frontend React
+│   ├── api/                      # Capa HTTP (client.ts, products.ts)
+│   ├── components/
+│   │   ├── ui/                   # shadcn-ui base components
+│   │   ├── layout/               # AppSidebar, MainLayout
+│   │   ├── catalog/              # Tabla de productos, filtros
+│   │   ├── product/              # Detalle de producto (tabs)
+│   │   └── importer/             # Stepper de importación CSV
+│   ├── hooks/
+│   │   └── useProducts.ts        # React Query hooks
+│   ├── pages/                    # CatalogPage, ProductDetailPage, ImporterPage, ...
+│   └── types/
+│       └── product.ts            # Tipos canónicos (Shape real de la API)
+├── server/                       # Backend Laravel 10
+│   ├── app/
+│   │   ├── Http/
+│   │   │   ├── Controllers/Api/  # ProductController, ImportController, ...
+│   │   │   └── Resources/
+│   │   │       └── ProductResource.php  # Mapper DB → Frontend (CRÍTICO)
+│   │   └── Models/               # Product, Variant, SupplierOffer, ...
+│   ├── db/
+│   │   ├── init.sql              # Schema v2 (13 tablas)
+│   │   └── seed.sql              # 20 productos seed
+│   └── routes/api.php            # Todas las rutas API
+├── uploads/                      # Imágenes subidas (volumen Docker persistente)
+├── test.csv                      # CSV de prueba (25 productos Ingram/TechData)
+└── docker-compose.yml            # PostgreSQL + Laravel API
+```
+
+## API Endpoints
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/products` | Lista con filtros: `search`, `brand`, `category`, `supplier`, `status` |
+| GET | `/api/products/{id}` | Detalle completo (traducciones, variantes, media, precios) |
+| PUT | `/api/products/{id}` | Actualizar: `status`, `pricing_mode`, `attributes`, `descriptions`, `winner_supplier_name` |
+| POST | `/api/products/{id}/media` | Upload imágenes (`images[]`, max 10, 5MB c/u, jpeg/png/webp) |
+| GET | `/api/brands` | Lista de marcas |
+| GET | `/api/categories` | Árbol de categorías |
+| GET | `/api/suppliers` | Lista de proveedores |
+| GET | `/api/attribute-definitions` | Definiciones de atributos (multiidioma) |
+| POST | `/api/imports/products/upload` | Sube CSV → devuelve `{filename, original, size}` |
+| POST | `/api/imports/products` | Importa CSV con mappings → devuelve `{imported, updated, errors[], skipped}` |
+
+## Base de datos — Schema v2 (13 tablas)
+
+```
+brands                  → marcas de productos
+products                → modelo base (sku, brand_id, attributes JSONB, pricing_mode, status)
+product_translations    → nombre/descripción multiidioma (es/en/fr) — PK compuesta
+variants                → SKU vendible (barcode/EAN, options JSONB, weight_grams)
+variant_translations    → traducciones de variante — PK compuesta
+categories              → árbol de categorías (ltree)
+category_translations   → nombre de categoría multiidioma — PK compuesta
+product_categories      → pivot productos↔categorías (is_primary)
+suppliers               → proveedores (Ingram, TechData, VIP...)
+supplier_offers         → FUENTE DE VERDAD del precio (cost, price, stock, is_winner)
+attribute_definitions   → catálogo de atributos con opciones multiidioma
+media                   → archivos multimedia
+product_media           → pivot productos↔media (is_cover, sort_order)
+```
+
+**Precio activo** = `supplier_offers WHERE is_winner = TRUE`
+
+**pricing_mode**:
+- `auto` — worker selecciona automáticamente el mejor proveedor (is_winner)
+- `manual` — el admin elige el winner explícitamente
+
+## Páginas de la aplicación
+
+| Página | Estado | Descripción |
+|--------|--------|-------------|
+| CatalogPage | API real | Tabla de productos con filtros y búsqueda |
+| ProductDetailPage | API real | Detalle completo con edición, imágenes, precios |
+| ImporterPage | En conexión | Importador CSV con stepper (upload→preview→mapeo→import) |
+| ZombiProductsPage | Mock | Productos sin movimiento |
+| AttributeNormalizationPage | Mock | Normalización de atributos |
+| BundlesPage | Mock | Gestión de packs |
+| ChannelRulesPage | Mock | Reglas por canal de venta |
+| SettingsPage | - | Configuración |
+
+## Variables de entorno (Docker)
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=postgres
+DB_DATABASE=pimcommerce
+DB_USERNAME=pim
+DB_PASSWORD=pim_dev_2024
+```
+
+## Acceso en red local
+
+```
+http://192.168.1.180:8080   # Frontend (Vite)
+http://192.168.1.180:3001   # API Laravel (directo)
+```

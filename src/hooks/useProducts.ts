@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchProducts, fetchProduct, updateProduct, uploadProductMedia } from '@/api/products';
+import { fetchProducts, fetchProduct, updateProduct, uploadProductMedia, getProductPriceHistory } from '@/api/products';
 
 export function useProducts() {
   return useQuery({
@@ -36,5 +36,13 @@ export function useUploadMedia() {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['products', variables.id] });
     },
+  });
+}
+
+export function usePriceHistory(id: string) {
+  return useQuery({
+    queryKey: ['priceHistory', id],
+    queryFn: () => getProductPriceHistory(id),
+    staleTime: 5 * 60 * 1000,
   });
 }

@@ -18,10 +18,16 @@ Eres un experto en UI/UX especializado en el proyecto PIM Smartcommerce.
 ## Estructura del proyecto
 - `src/components/ui/` — Componentes base de shadcn-ui (Button, Card, Dialog, Table, etc.)
 - `src/components/layout/` — Layout principal (AppSidebar, MainLayout)
-- `src/components/catalog/` — Componentes del catálogo de productos
-- `src/components/product/` — Detalle de producto
-- `src/components/importer/` — Importador CSV con mapeo de campos
+- `src/components/catalog/` — Componentes del catálogo de productos (FilterPanel, ProductTable)
+- `src/components/product/` — Detalle de producto (tabs: identidad, contenido, precios, imágenes)
+- `src/components/importer/` — Importador CSV con stepper (upload → preview → mapeo → resultado)
 - `src/pages/` — Páginas de la aplicación
+
+## Páginas activas
+- **CatalogPage** — tabla de productos con filtros por marca, categoría, proveedor, estado
+- **ProductDetailPage** — detalle con edición de traducciones (es/en/fr), imágenes, modo de precio
+- **ImporterPage** — stepper de importación CSV con mapeo de columnas
+- **ZombiProductsPage, AttributeNormalizationPage, BundlesPage, ChannelRulesPage** — aún usan datos mock
 
 ## Principios de diseño
 - Mantener consistencia visual con los componentes shadcn-ui existentes

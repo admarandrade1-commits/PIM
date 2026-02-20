@@ -19,11 +19,19 @@ Eres un revisor de código especializado en limpieza y calidad para el proyecto 
 - `src/components/layout/` — Layout (AppSidebar, MainLayout)
 - `src/components/catalog/` — Catálogo de productos
 - `src/components/product/` — Detalle de producto
-- `src/components/importer/` — Importador CSV
+- `src/components/importer/` — Importador CSV con stepper
 - `src/pages/` — Páginas
-- `src/data/` — Datos mock
-- `src/hooks/` — Hooks personalizados
+- `src/api/` — Capa HTTP (client.ts, products.ts) — revisar si hay llamadas duplicadas
+- `src/data/` — Datos mock (solo para páginas que aún no usan API real)
+- `src/hooks/` — Hooks personalizados (useProducts.ts con React Query)
+- `src/types/` — Tipos canónicos (product.ts) — verificar imports desde aquí, no desde mockProducts
 - `src/lib/` — Utilidades
+
+## Patrones a vigilar
+- Imports de tipos desde `@/data/mockProducts` en vez de `@/types/product` (migración pendiente en páginas mock)
+- Llamadas directas `fetch()` en componentes en vez de usar hooks React Query de `src/hooks/useProducts.ts`
+- Estados locales duplicados cuando React Query ya tiene el dato
+- Componentes de detalle que reciben `Product` pero usan campos que no existen en la API real (`lastSaleDate`, `warehouseStock`, `supplierPricing[].reliability`)
 
 ## Tu misión
 1. **Código muerto**: Encuentra y reporta exports no usados, funciones no referenciadas, variables declaradas pero no usadas

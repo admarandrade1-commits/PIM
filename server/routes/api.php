@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\AttributeDefinitionController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -20,3 +21,7 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/suppliers', [SupplierController::class, 'index']);
 
 Route::post('/products/{id}/media', [ProductController::class, 'uploadMedia']);
+Route::get('/products/{id}/price-history', [ProductController::class, 'priceHistory']);
+
+Route::post('/imports/products/upload', [ImportController::class, 'uploadCsv']);
+Route::post('/imports/products',        [ImportController::class, 'importProducts']);

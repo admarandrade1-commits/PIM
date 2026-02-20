@@ -3,7 +3,8 @@
 -- 14 tablas: brands, attribute_definitions, products,
 -- product_translations, variants, variant_translations,
 -- categories, category_translations, product_categories,
--- suppliers, supplier_offers, media, product_media
+-- suppliers, supplier_offers, media, product_media,
+-- price_history
 -- PostgreSQL 16 + ltree extension
 -- ============================================================
 
@@ -226,3 +227,22 @@ CREATE TABLE product_media (
 );
 
 CREATE INDEX idx_product_media_sort ON product_media(product_id, sort_order);
+
+-- ============================================================
+-- 14. price_history
+-- Registra el historial de precios del producto (máx. 15 por producto)
+-- sale_price = precio de venta del winner en ese momento
+-- cost_price = coste del winner en ese momento
+-- competitors = JSONB con precios de competidores opcionales
+--   Ej: {"amazon": 1350.00, "pcComponentes": 1420.00}
+-- ============================================================
+CREATE TABLE price_history (
+  id           BIGSERIAL     PRIMARY KEY,
+  product_id   BIGINT        NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  recorded_at  TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+  sale_price   NUMERIC(10,2) NOT NULL,
+  cost_price   NUMERIC(10,2) NOT NULL,
+  competitors  JSONB         NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX idx_price_history_product_recorded ON price_history(product_id, recorded_at DESC);

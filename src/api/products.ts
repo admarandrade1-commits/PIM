@@ -1,6 +1,13 @@
 import { apiFetch } from './client';
 import type { Product } from '@/types/product';
 
+export interface PricePoint {
+  date: string;
+  salePrice: number;
+  costPrice: number;
+  competitors: Record<string, number>;
+}
+
 export async function fetchProducts(): Promise<Product[]> {
   return apiFetch<Product[]>('/products');
 }
@@ -34,4 +41,8 @@ export async function uploadProductMedia(
     throw new Error(`Upload error: ${res.status} ${res.statusText}`);
   }
   return res.json();
+}
+
+export async function getProductPriceHistory(id: string): Promise<PricePoint[]> {
+  return apiFetch<PricePoint[]>(`/products/${id}/price-history`);
 }

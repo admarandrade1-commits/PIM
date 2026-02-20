@@ -27,6 +27,7 @@ server/
 │   ├── Http/
 │   │   ├── Controllers/Api/
 │   │   │   ├── ProductController.php         ← CRUD productos + upload media
+│   │   │   ├── ImportController.php          ← Upload CSV + importación a BD
 │   │   │   ├── AttributeDefinitionController.php
 │   │   │   ├── BrandController.php
 │   │   │   ├── CategoryController.php
@@ -38,12 +39,13 @@ server/
 │   │   ├── ProductTranslation.php            ← PK compuesta [product_id, locale]
 │   │   ├── Brand.php
 │   │   ├── Category.php
-│   │   ├── CategoryTranslation.php
+│   │   ├── CategoryTranslation.php           ← PK compuesta [category_id, locale]
 │   │   ├── Supplier.php
 │   │   ├── SupplierOffer.php                 ← is_winner=true = precio activo
 │   │   ├── Variant.php
-│   │   ├── VariantTranslation.php
+│   │   ├── VariantTranslation.php            ← PK compuesta [variant_id, locale]
 │   │   ├── Media.php                         ← tabla media (imágenes)
+│   │   ├── PriceHistory.php                  ← historial de precios (futuro)
 │   │   └── AttributeDefinition.php
 │   └── Providers/
 │       └── AppServiceProvider.php            ← JsonResource::withoutWrapping()
@@ -69,6 +71,8 @@ server/
 | GET | `/api/brands` | `BrandController@index` | Lista de marcas activas |
 | GET | `/api/categories` | `CategoryController@index` | Árbol de categorías |
 | GET | `/api/suppliers` | `SupplierController@index` | Lista de proveedores activos |
+| POST | `/api/imports/products/upload` | `ImportController@upload` | Sube CSV a `uploads/files/`. Body: multipart `file`. Devuelve `{filename, original, size}` |
+| POST | `/api/imports/products` | `ImportController@import` | Importa CSV ya subido. Body JSON: `{filename, supplier_id, mappings:[{sourceField,targetField}], locale}`. Devuelve `{imported, updated, errors[], skipped}` |
 
 ## ProductResource — Shape del Frontend (DB → API)
 
@@ -187,10 +191,24 @@ npm run db:reset    # desde la raíz del proyecto
 - El campo `pricing_mode` en `update()` se procesa ANTES del bloque de ganador manual
 - Upload de imágenes: validar `mimes:jpeg,jpg,png,webp|max:5120`, mover con `$file->move()`, registrar en `media` + `product_media`
 
-## Dominio de negocio (schema v2)
+## Importer — ImportController
+- **Upload**: `POST /api/imports/products/upload` — recibe multipart `file`, guarda en `uploads/files/` (volumen Docker), devuelve `{filename, original, size}`
+- **Import**: `POST /api/imports/products` — recibe JSON con:
+  - `filename`: nombre del archivo ya subido
+  - `supplier_id`: ID del proveedor asociado
+  - `mappings`: array `[{sourceField: "columna_csv", targetField: "campo_interno"}]`
+  - `locale`: idioma para las traducciones (ej: 'es')
+- **Campos mapeables**: `sku`, `name`, `costPrice`, `stock`, `brand`, `salePrice`, `ean`, `category`
+- **Campos obligatorios en el CSV**: `sku`, `name`, `costPrice`, `stock`, `brand`
+- **Lógica**: upsert por SKU (actualiza si existe, crea si no). Devuelve `{imported, updated, errors[], skipped}`
+- **Archivo CSV de prueba**: `test.csv` en raíz del proyecto (25 productos formato Ingram/TechData)
+
+## Dominio de negocio (schema v2 — 13 tablas)
 - **products**: modelo base sin precio/stock. Tiene brand_id, sku, attributes JSONB, pricing_mode, status
 - **variants**: SKU vendible. Tiene barcode (EAN), options JSONB, weight_grams
 - **supplier_offers**: fuente de verdad del precio. UNIQUE(variant_id, supplier_id). is_winner=true = precio activo
-- **product_translations**: nombre/descripción multiidioma por locale (es/en/fr)
+- **product_translations**: nombre/descripción multiidioma por locale (es/en/fr) — PK compuesta
 - **media + product_media**: imágenes del producto con pivot is_cover + sort_order
 - **categories**: árbol con ltree path, auto-referencial vía parent_id
+- **category_translations**: nombre multiidioma de categorías — PK compuesta
+- **attribute_definitions**: catálogo de atributos con name JSONB multiidioma y options array JSONB

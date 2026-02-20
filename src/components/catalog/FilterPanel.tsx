@@ -94,103 +94,106 @@ export function FilterPanel({
   }
 
   return (
-    <aside className="w-64 border-l border-border bg-card flex flex-col h-full">
-      <div className="flex items-center justify-between p-4 border-b border-border">
-        <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4" />
-          <h3 className="font-semibold text-sm">Filtros</h3>
-          {totalFilters > 0 && (
-            <span className="px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
-              {totalFilters}
-            </span>
-          )}
-        </div>
-        <Button variant="ghost" size="icon" onClick={onToggle} className="h-8 w-8">
-          <X className="w-4 h-4" />
-        </Button>
-      </div>
-
-      {totalFilters > 0 && (
-        <div className="px-4 py-2 border-b border-border">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClearAll}
-            className="w-full text-destructive hover:text-destructive"
-          >
-            Limpiar todos los filtros
+    <>
+      <div className="w-64"/>
+      <aside className="w-64 border-l border-border bg-card flex flex-col h-full fixed right-0">
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4" />
+            <h3 className="font-semibold text-sm">Filtros</h3>
+            {totalFilters > 0 && (
+              <span className="px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
+                {totalFilters}
+              </span>
+            )}
+          </div>
+          <Button variant="ghost" size="icon" onClick={onToggle} className="h-8 w-8">
+            <X className="w-4 h-4" />
           </Button>
         </div>
-      )}
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        <FilterSection
-          title="Marca"
-          isExpanded={expandedSections.has('brand')}
-          onToggle={() => toggleSection('brand')}
-          count={selectedBrands.length}
-        >
-          <div className="space-y-2 pt-2">
-            {availableBrands.map((brand) => (
-              <label
-                key={brand}
-                className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
-              >
-                <Checkbox
-                  checked={selectedBrands.includes(brand)}
-                  onCheckedChange={() => handleBrandToggle(brand)}
-                />
-                {brand}
-              </label>
-            ))}
+        {totalFilters > 0 && (
+          <div className="px-4 py-2 border-b border-border">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClearAll}
+              className="w-full text-destructive hover:text-destructive"
+            >
+              Limpiar todos los filtros
+            </Button>
           </div>
-        </FilterSection>
+        )}
 
-        <FilterSection
-          title="Categoría"
-          isExpanded={expandedSections.has('category')}
-          onToggle={() => toggleSection('category')}
-          count={selectedCategories.length}
-        >
-          <div className="space-y-2 pt-2">
-            {availableCategories.map((category) => (
-              <label
-                key={category}
-                className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
-              >
-                <Checkbox
-                  checked={selectedCategories.includes(category)}
-                  onCheckedChange={() => handleCategoryToggle(category)}
-                />
-                {category}
-              </label>
-            ))}
-          </div>
-        </FilterSection>
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <FilterSection
+            title="Marca"
+            isExpanded={expandedSections.has('brand')}
+            onToggle={() => toggleSection('brand')}
+            count={selectedBrands.length}
+          >
+            <div className="space-y-2 pt-2">
+              {availableBrands.map((brand) => (
+                <label
+                  key={brand}
+                  className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
+                >
+                  <Checkbox
+                    checked={selectedBrands.includes(brand)}
+                    onCheckedChange={() => handleBrandToggle(brand)}
+                  />
+                  {brand}
+                </label>
+              ))}
+            </div>
+          </FilterSection>
 
-        <FilterSection
-          title="Proveedor"
-          isExpanded={expandedSections.has('supplier')}
-          onToggle={() => toggleSection('supplier')}
-          count={selectedSuppliers.length}
-        >
-          <div className="space-y-2 pt-2">
-            {availableSuppliers.map((supplier) => (
-              <label
-                key={supplier}
-                className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
-              >
-                <Checkbox
-                  checked={selectedSuppliers.includes(supplier)}
-                  onCheckedChange={() => handleSupplierToggle(supplier)}
-                />
-                {supplier}
-              </label>
-            ))}
-          </div>
-        </FilterSection>
-      </div>
-    </aside>
+          <FilterSection
+            title="Categoría"
+            isExpanded={expandedSections.has('category')}
+            onToggle={() => toggleSection('category')}
+            count={selectedCategories.length}
+          >
+            <div className="space-y-2 pt-2">
+              {availableCategories.map((category) => (
+                <label
+                  key={category}
+                  className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
+                >
+                  <Checkbox
+                    checked={selectedCategories.includes(category)}
+                    onCheckedChange={() => handleCategoryToggle(category)}
+                  />
+                  {category}
+                </label>
+              ))}
+            </div>
+          </FilterSection>
+
+          <FilterSection
+            title="Proveedor"
+            isExpanded={expandedSections.has('supplier')}
+            onToggle={() => toggleSection('supplier')}
+            count={selectedSuppliers.length}
+          >
+            <div className="space-y-2 pt-2">
+              {availableSuppliers.map((supplier) => (
+                <label
+                  key={supplier}
+                  className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
+                >
+                  <Checkbox
+                    checked={selectedSuppliers.includes(supplier)}
+                    onCheckedChange={() => handleSupplierToggle(supplier)}
+                  />
+                  {supplier}
+                </label>
+              ))}
+            </div>
+          </FilterSection>
+        </div>
+      </aside>
+    </>
   );
 }
 

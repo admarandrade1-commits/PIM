@@ -179,6 +179,33 @@ class ProductController extends Controller
         return new ProductResource($product);
     }
 
+    public function priceHistory(string $id): \Illuminate\Http\JsonResponse
+    {
+        $product = Product::find((int) $id);
+
+        if (!$product) {
+            return response()->json(['error' => 'Product not found'], 404);
+        }
+
+        $records = \App\Models\PriceHistory::where('product_id', $id)
+            ->orderBy('recorded_at', 'asc')
+            ->limit(15)
+            ->get();
+
+        $data = $records->map(function ($record) {
+            return [
+                'date'        => \Carbon\Carbon::parse($record->recorded_at)
+                                   ->locale('es')
+                                   ->isoFormat('DD MMM'),
+                'salePrice'   => (float) $record->sale_price,
+                'costPrice'   => (float) $record->cost_price,
+                'competitors' => $record->competitors ?? (object) [],
+            ];
+        });
+
+        return response()->json($data);
+    }
+
     public function uploadMedia(Request $request, string $id)
     {
         $product = Product::find((int) $id);
@@ -189,7 +216,7 @@ class ProductController extends Controller
 
         $request->validate([
             'images'   => 'required|array|min:1|max:10',
-            'images.*' => 'required|file|mimes:jpeg,jpg,png,webp|max:5120',
+            'images.*' => 'required|file|mimes:jpeg,jpg,png,webp,gif|max:5120',
         ]);
 
         $uploaded = [];

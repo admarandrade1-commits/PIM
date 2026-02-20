@@ -1,0 +1,26 @@
+Ref_ID,Prod_Name,Cost,Sale_Price,Stock_Qty,Brand_Name,EAN_Code,Category,Weight_g,Description
+SM-S928B-256,Samsung Galaxy S24 Ultra 256GB Titanio Negro,1089.00,1399.00,145,Samsung,8806095373287,Smartphones,232,Smartphone flagship con S Pen integrado y cámara de 200MP
+SM-S928B-512,Samsung Galaxy S24 Ultra 512GB Titanio Gris,1249.00,1579.00,78,Samsung,8806095373294,Smartphones,232,Smartphone flagship con S Pen integrado y cámara de 200MP
+IPHONE15PRO-256,Apple iPhone 15 Pro 256GB Titanio Natural,1149.00,1319.00,67,Apple,194253401834,Smartphones,187,Chip A17 Pro con sistema de cámara Pro avanzado
+IPHONE15PRO-512,Apple iPhone 15 Pro 512GB Titanio Negro,1349.00,1549.00,34,Apple,194253401858,Smartphones,187,Chip A17 Pro con sistema de cámara Pro avanzado
+IPHONE15-128,Apple iPhone 15 128GB Negro,769.00,879.00,210,Apple,194253716891,Smartphones,171,Chip A16 Bionic con cámara principal de 48MP
+PIXEL8PRO-256,Google Pixel 8 Pro 256GB Obsidian,899.00,1099.00,56,Google,840244702014,Smartphones,213,IA avanzada con Google Tensor G3 y cámara de temperatura
+PIXEL8-128,Google Pixel 8 128GB Hazel,649.00,799.00,89,Google,840244701987,Smartphones,187,Google Tensor G3 con 7 años de actualizaciones garantizadas
+LNV-TP-X1C-G11,Lenovo ThinkPad X1 Carbon Gen 11 i7-1365U 16GB 512GB,1589.00,1899.00,23,Lenovo,196802389544,Laptops,1120,Ultrabook empresarial con pantalla IPS 14 pulgadas y batería de 57Wh
+LNV-TP-X1C-G11-1TB,Lenovo ThinkPad X1 Carbon Gen 11 i7-1365U 32GB 1TB,1849.00,2199.00,11,Lenovo,196802389551,Laptops,1120,Ultrabook empresarial con pantalla IPS 14 pulgadas y batería de 57Wh
+DL-XPS15-9530,Dell XPS 15 9530 i9-13900H 32GB 1TB RTX4070,2199.00,2699.00,18,Dell,884116415343,Laptops,1860,Portátil creativo con pantalla OLED 15.6 3.5K y gráfica dedicada
+HP-ENVY-X360-15,HP ENVY x360 15-ew0001ns Ryzen 7 5700U 16GB 512GB,849.00,1049.00,42,HP,196337773924,Laptops,1800,Convertible 2 en 1 con pantalla táctil Full HD y lápiz digital
+ACER-SWIFT3-R7,Acer Swift 3 SF314-43 Ryzen 7 5700U 16GB 512GB,699.00,849.00,67,Acer,195133139238,Laptops,1190,Ultrabook ligero con batería de hasta 17 horas de autonomía
+IPAD-PRO13-M4-256,Apple iPad Pro 13 M4 256GB WiFi,1099.00,1299.00,28,Apple,194253814239,Tablets,579,Pantalla Ultra Retina XDR con chip M4 y soporte Apple Pencil Pro
+IPAD-PRO13-M4-512,Apple iPad Pro 13 M4 512GB WiFi,1349.00,1599.00,14,Apple,194253814246,Tablets,579,Pantalla Ultra Retina XDR con chip M4 y soporte Apple Pencil Pro
+SM-TAB-S9U-256,Samsung Galaxy Tab S9 Ultra 256GB WiFi,1099.00,1299.00,34,Samsung,8806095073149,Tablets,732,Pantalla Dynamic AMOLED 2X de 14.6 pulgadas con S Pen incluido
+SM-TAB-S9FE-128,Samsung Galaxy Tab S9 FE 128GB WiFi,349.00,449.00,95,Samsung,8806095160627,Tablets,523,Pantalla TFT LCD de 10.9 pulgadas con batería de 8000mAh
+IPAD-AIR6-M2-256,Apple iPad Air 13 M2 256GB WiFi,899.00,1099.00,41,Apple,194253816318,Tablets,617,Chip M2 con pantalla Liquid Retina de 13 pulgadas
+LNV-TAB-P12PRO,Lenovo Tab P12 Pro 256GB WiFi,599.00,749.00,22,Lenovo,196379897206,Tablets,565,Pantalla AMOLED 2K de 12.6 pulgadas con Dolby Vision
+SM-B550-BK,Samsung Galaxy Buds3 Pro Negro,179.00,229.00,124,Samsung,8806095579139,Audio,5,Cancelación activa de ruido con sonido HiFi y autonomía 30h
+APL-AIRPODS4-ANC,Apple AirPods 4 con Cancelación Activa de Ruido,169.00,219.00,87,Apple,195949321944,Audio,4,Chip H2 con cancelación activa de ruido adaptativa
+SM-GW4-44-BK,Samsung Galaxy Watch4 44mm Negro,199.00,249.00,63,Samsung,8806092637115,Wearables,30,Smartwatch con sensor BioActive y medición de composición corporal
+APL-WATCH9-45-MN,Apple Watch Series 9 GPS 45mm Aluminio Medianoche,369.00,449.00,48,Apple,194253970033,Wearables,39,Chip S9 con función Doble toque y temperatura de muñeca
+LNV-IDEAPAD-SLIM5,Lenovo IdeaPad Slim 5 16 i7-13700H 16GB 512GB,749.00,899.00,53,Lenovo,197528803423,Laptops,1750,Portátil multimedia con pantalla IPS 16 pulgadas 1920x1200
+DL-INSP15-I5-16,Dell Inspiron 15 3530 i5-1335U 16GB 512GB,549.00,699.00,76,Dell,884116349951,Laptops,1792,Portátil para el día a día con pantalla Full HD antirreflejos
+HP-PAVIL-15-R7,HP Pavilion 15-eh3001ns Ryzen 7 7730U 16GB 512GB,649.00,799.00,58,HP,197193568612,Laptops,1750,Portátil versátil con AMD Ryzen serie 7 y gráficos Radeon

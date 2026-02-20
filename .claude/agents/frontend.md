@@ -31,16 +31,21 @@ Eres un experto en desarrollo frontend especializado en el proyecto PIM Smartcom
   - `SettingsPage` — Configuración
 - `src/components/` — Componentes organizados por dominio (catalog, product, importer, layout)
 - `src/hooks/` — Hooks custom (use-toast, use-mobile)
-- `src/data/mockProducts.ts` — Mock solo para páginas que AÚN no usan API real (CatalogPage, ZombiProductsPage)
+- `src/api/` — Capa de llamadas HTTP (client.ts, products.ts)
+- `src/hooks/useProducts.ts` — Hooks React Query (useProducts, useProduct, useBrands, useCategories, useSuppliers)
+- `src/data/mockProducts.ts` — Mock solo para páginas que AÚN no usan API real
 
 ## API Real (endpoints activos)
 - `GET /api/products` — lista de productos con filtros (search, brand, category, supplier, status)
 - `GET /api/products/:id` — detalle completo de un producto
-- `PUT /api/products/:id` — actualizar status, pricing_mode o attributes
+- `PUT /api/products/:id` — actualizar status, pricing_mode, attributes, descriptions, winner_supplier_name
+- `POST /api/products/:id/media` — upload multipart `images[]` (max 10, 5MB c/u, jpeg/png/webp)
 - `GET /api/brands` — lista de marcas
 - `GET /api/categories` — árbol de categorías
 - `GET /api/suppliers` — lista de proveedores
 - `GET /api/attribute-definitions` — definiciones de atributos
+- `POST /api/imports/products/upload` — sube CSV (multipart `file`). Devuelve `{filename, original, size}`
+- `POST /api/imports/products` — importa CSV subido. Body: `{filename, supplier_id, mappings, locale}`. Devuelve `{imported, updated, errors[], skipped}`
 
 ## Shape de `Product` (desde `src/types/product.ts`)
 ```typescript
@@ -62,6 +67,12 @@ interface Product {
   supplierPricing: SupplierPricing[];
   specs: Record<string, string>;
   descriptions: { es: ProductDescriptions; en: ProductDescriptions; fr: ProductDescriptions };
+  pricingMode: 'auto' | 'manual';
+  media: MediaItem[];
+}
+
+interface MediaItem {
+  id: number; url: string; fileName: string; isCover: boolean; sortOrder: number;
 }
 ```
 
@@ -73,8 +84,19 @@ interface Product {
 ## Estado actual de migración a API
 - **Usando API real**: `CatalogPage` (useProducts), `ProductDetailPage` (useProduct) y todos sus subcomponentes
 - **Componentes de detalle migrados**: ProductHeader, ProductIdentity, ProductContent, RealMarginCalculator, SupplierCompetition, MultiWarehouseStock, PriceHistoryChart
-- **Aún usando mocks**: AttributeNormalizationPage, BundlesPage, ChannelRulesPage, ImporterPage
-- **`PriceHistoryChart`** usa `mockPriceHistory` ya que no hay endpoint de historial de precios
+- **Aún usando mocks**: AttributeNormalizationPage, BundlesPage, ChannelRulesPage
+- **`PriceHistoryChart`** usa `mockPriceHistory` — no hay endpoint de historial de precios aún
+- **`ImporterPage`** — tiene backend listo. Flujo: upload CSV → guardar filename → POST con mappings + supplier_id → BD
+
+## ImporterPage — Flujo de importación
+1. Usuario sube CSV → `POST /api/imports/products/upload` → recibe `{filename}`
+2. Preview de primeras filas del CSV (columnas detectadas automáticamente)
+3. Mapeo de columnas CSV → campos del PIM (obligatorios: sku, name, costPrice, stock, brand)
+4. Confirmación → `POST /api/imports/products` con `{filename, supplier_id, mappings, locale}`
+5. Resultado → `{imported, updated, errors[], skipped}`
+- Componente stepper: `src/components/importer/ImporterStepper.tsx`
+- Botón "Subir CSV" usa `useRef<HTMLInputElement>` + input oculto
+- `test.csv` en raíz del proyecto (25 productos formato Ingram/TechData) para pruebas
 
 ## Directrices
 - Usa hooks de React correctamente (deps de useEffect, memoización cuando sea necesario)
