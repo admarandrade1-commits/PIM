@@ -86,6 +86,18 @@ PIMcommerce/
 | POST | `/api/imports/products/upload` | Sube CSV → devuelve `{filename, original, size}` |
 | POST | `/api/imports/products` | Importa CSV con mappings → devuelve `{imported, updated, errors[], skipped}` |
 
+## API Docs
+
+Para ver los docs:
+```
+http://172.22.0.1:3001/docs
+```
+
+Para regenerar los docs:
+```
+docker compose exec api php artisan scribe:generate
+```
+
 ## Base de datos — Schema v2 (13 tablas)
 
 ```
