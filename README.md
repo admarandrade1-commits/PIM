@@ -4,8 +4,8 @@ Product Information Management system — catálogo de productos multiproveedor 
 
 ## Para levantar el proyecto
 
-npm install
-npm run dev
+bun install
+bun run dev
 
 
 ## Acceso en red local
