@@ -79,11 +79,11 @@ export function RealMarginCalculator({ product }: RealMarginCalculatorProps) {
         <div className="space-y-2">
           <div>
             <Label className="text-[10px] text-muted-foreground">Logística: {logisticsPercent}%</Label>
-            <Slider value={[logisticsPercent]} onValueChange={([v]) => { setLogisticsPercent(v); localStorage.setItem('pim.marginCalc.logistics', String(v)); }} min={0} max={15} step={0.5} className="mt-1" />
+            <Slider value={[logisticsPercent]} onValueChange={([v]) => { setLogisticsPercent(v); localStorage.setItem('pim.marginCalc.logistics', String(v)); }} min={0} max={30} step={0.5} className="mt-1" />
           </div>
           <div>
             <Label className="text-[10px] text-muted-foreground">Manipulación: {handlingPercent}%</Label>
-            <Slider value={[handlingPercent]} onValueChange={([v]) => { setHandlingPercent(v); localStorage.setItem('pim.marginCalc.handling', String(v)); }} min={0} max={10} step={0.5} className="mt-1" />
+            <Slider value={[handlingPercent]} onValueChange={([v]) => { setHandlingPercent(v); localStorage.setItem('pim.marginCalc.handling', String(v)); }} min={0} max={20} step={0.5} className="mt-1" />
           </div>
         </div>
       </CardContent>
