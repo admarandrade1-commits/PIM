@@ -37,6 +37,7 @@ export interface Product {
   stock: number;
   stockLevel: StockLevel;
   isActive: boolean;
+  status: 'draft' | 'active' | 'inactive';
   hasCompetitorLowerPrice: boolean;
   weight: number;
   supplierPricing: SupplierPricing[];

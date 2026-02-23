@@ -29,6 +29,7 @@ export default function CatalogPage() {
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
+      if (product.status === 'draft') return false;
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
         const matchesSearch =
@@ -46,12 +47,10 @@ export default function CatalogPage() {
 
   const handleProductUpdate = (id: string, updates: Partial<Product>) => {
     const apiUpdates: Record<string, unknown> = {};
-    if (updates.costPrice !== undefined) apiUpdates.coste = updates.costPrice;
-    if (updates.salePrice !== undefined) apiUpdates.pvp = updates.salePrice;
-    if (updates.stock !== undefined) apiUpdates.stock = updates.stock;
-    if (updates.name !== undefined) apiUpdates.nombre = updates.name;
-    if (updates.isActive !== undefined) apiUpdates.estado = updates.isActive ? 'activo' : 'inactivo';
-    if (updates.mainSupplier !== undefined) apiUpdates.proveedor = updates.mainSupplier;
+    // El back acepta: status, pricing_mode, attributes, descriptions, winner_supplier_name
+    if (updates.isActive !== undefined) apiUpdates.status = updates.isActive ? 'active' : 'inactive';
+    if (updates.costPrice !== undefined) apiUpdates.cost_price = updates.costPrice;
+    if (updates.salePrice !== undefined) apiUpdates.sale_price = updates.salePrice;
 
     updateMutation.mutate(
       { id, updates: apiUpdates },
