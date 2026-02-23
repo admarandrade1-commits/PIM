@@ -9,22 +9,25 @@ import { toast } from 'sonner';
 
 export default function ZombiProductsPage() {
   const { data: allProducts = [], isLoading } = useProducts();
-  const sixMonthsAgo = new Date('2025-08-10');
-
-  const zombiProducts = useMemo(() =>
-    allProducts.filter((p) => {
+  const zombiProducts = useMemo(() => {
+    const sixMonthsAgo = new Date('2025-08-10');
+    return allProducts.filter((p) => {
       const lastSale = new Date(p.lastSaleDate);
       const lastVisit = new Date(p.lastVisitDate);
       return lastSale < sixMonthsAgo && lastVisit < sixMonthsAgo;
-    }),
-  [allProducts]);
+    });
+  }, [allProducts]);
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const toggleSelect = (id: string) => {
     setSelected((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
       return next;
     });
   };
