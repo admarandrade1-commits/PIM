@@ -4,6 +4,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { ImporterStepper } from '@/components/importer/ImporterStepper';
 import { MappingCanvas } from '@/components/importer/MappingCanvas';
 import { DataPreviewTable } from '@/components/importer/DataPreviewTable';
+import { ValidationStep } from '@/components/importer/ValidationStep';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
@@ -14,8 +15,8 @@ const steps = [
   { id: 'finish', label: 'Finalizar' },
 ];
 
-// Mock CSV source fields (will come from parsed CSV in the future)
-const sourceFields = [
+// Default source fields shown before a CSV is loaded
+const DEFAULT_SOURCE_FIELDS = [
   { name: 'Ref_ID', sample: 'SM-S928B-256' },
   { name: 'Prod_Name', sample: 'Samsung Galaxy S24 Ultra' },
   { name: 'Cost', sample: '1089.00' },
@@ -38,15 +39,6 @@ const targetFields = [
   { name: 'category', label: 'Categoría', isRequired: false },
 ];
 
-// Mock source data for preview (will come from parsed CSV in the future)
-const mockSourceData = [
-  { Ref_ID: 'SM-S928B-256', Prod_Name: 'Samsung Galaxy S24 Ultra 256GB', Cost: '1089.00', Sale_Price: '1399.00', Stock_Qty: '145', Brand_Name: 'Samsung', EAN_Code: '8806095373287', Category: 'Smartphones' },
-  { Ref_ID: 'IPHONE15PRO-256', Prod_Name: 'iPhone 15 Pro 256GB Titanio', Cost: '1149.00', Sale_Price: '1319.00', Stock_Qty: '67', Brand_Name: 'Apple', EAN_Code: '194253401834', Category: 'Smartphones' },
-  { Ref_ID: 'LNV-TP-X1C-G11', Prod_Name: 'Lenovo ThinkPad X1 Carbon Gen 11', Cost: '1589.00', Sale_Price: '1899.00', Stock_Qty: '23', Brand_Name: 'Lenovo', EAN_Code: '196802389544', Category: 'Laptops' },
-  { Ref_ID: 'IPAD-PRO-12-M2', Prod_Name: 'iPad Pro 12.9" M2 256GB', Cost: '1199.00', Sale_Price: '1449.00', Stock_Qty: '8', Brand_Name: 'Apple', EAN_Code: '194253265511', Category: 'Tablets' },
-  { Ref_ID: 'SM-TAB-S9U-256', Prod_Name: 'Samsung Galaxy Tab S9 Ultra', Cost: '1099.00', Sale_Price: '1299.00', Stock_Qty: '34', Brand_Name: 'Samsung', EAN_Code: '8806095073149', Category: 'Tablets' },
-  { Ref_ID: 'PIXEL-8-PRO-256', Prod_Name: 'Google Pixel 8 Pro 256GB', Cost: '899.00', Sale_Price: '1099.00', Stock_Qty: '56', Brand_Name: 'Google', EAN_Code: '840244702014', Category: 'Smartphones' },
-];
 
 interface Mapping {
   sourceField: string;
@@ -59,6 +51,8 @@ export default function ImporterPage() {
   const [completedUpToStep, setCompletedUpToStep] = useState(-1);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [rowCount, setRowCount] = useState<number | null>(null);
+  const [parsedRows, setParsedRows] = useState<Record<string, string>[]>([]);
+  const [sourceFields, setSourceFields] = useState(DEFAULT_SOURCE_FIELDS);
   const [mappings, setMappings] = useState<Mapping[]>([
     { sourceField: 'Ref_ID', targetField: 'sku' },
     { sourceField: 'Prod_Name', targetField: 'name' },
@@ -117,7 +111,19 @@ export default function ImporterPage() {
     reader.onload = (event) => {
       const text = event.target?.result as string;
       const lines = text.split('\n').filter((l) => l.trim() !== '');
-      setRowCount(Math.max(0, lines.length - 1));
+      const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
+      const rows = lines.slice(1).map((line) => {
+        const values = line.split(',').map((v) => v.trim().replace(/^"|"$/g, ''));
+        return Object.fromEntries(headers.map((h, i) => [h, values[i] ?? '']));
+      });
+      setParsedRows(rows);
+      setRowCount(rows.length);
+      setSourceFields(
+        headers.map((h) => ({
+          name: h,
+          sample: rows[0]?.[h] ?? '',
+        }))
+      );
     };
     reader.readAsText(file);
   };
@@ -285,7 +291,7 @@ export default function ImporterPage() {
                   Vista Previa de Datos
                 </h2>
                 <DataPreviewTable
-                  sourceData={mockSourceData}
+                  sourceData={parsedRows.length > 0 ? parsedRows : []}
                   mappings={mappings}
                   targetFields={targetFields}
                 />
@@ -293,8 +299,17 @@ export default function ImporterPage() {
             </>
           )}
 
-          {/* Step 2+: Placeholder */}
-          {currentStep >= 2 && (
+          {/* Step 2: Validate */}
+          {currentStep === 2 && (
+            <ValidationStep
+              parsedRows={parsedRows}
+              mappings={mappings}
+              targetFields={targetFields}
+            />
+          )}
+
+          {/* Step 3+: Placeholder */}
+          {currentStep >= 3 && (
             <div className="bg-white rounded-xl border border-slate-200 p-16 flex flex-col items-center justify-center text-center">
               <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
                 <CheckCircle2 className="w-8 h-8 text-slate-400" />
