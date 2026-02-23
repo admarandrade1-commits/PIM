@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchProducts, fetchProduct, updateProduct, uploadProductMedia, getProductPriceHistory } from '@/api/products';
+import { fetchProducts, fetchProduct, updateProduct, uploadProductMedia, getProductPriceHistory, setProductMediaCover } from '@/api/products';
 
 export function useProducts() {
   return useQuery({
@@ -35,6 +35,17 @@ export function useUploadMedia() {
       uploadProductMedia(id, files),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['products', variables.id] });
+    },
+  });
+}
+
+export function useSetMediaCover() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, mediaId }: { productId: string; mediaId: number }) =>
+      setProductMediaCover(productId, mediaId),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['products', variables.productId] });
     },
   });
 }

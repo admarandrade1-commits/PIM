@@ -46,3 +46,13 @@ export async function uploadProductMedia(
 export async function getProductPriceHistory(id: string): Promise<PricePoint[]> {
   return apiFetch<PricePoint[]>(`/products/${id}/price-history`);
 }
+
+export async function setProductMediaCover(
+  productId: string,
+  mediaId: number
+): Promise<{ media: import('@/types/product').ProductMedia[] }> {
+  return apiFetch<{ media: import('@/types/product').ProductMedia[] }>(
+    `/products/${productId}/media/${mediaId}/cover`,
+    { method: 'PATCH' }
+  );
+}

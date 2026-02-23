@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { ImagePlus, GripVertical, Sparkles, Loader2, ImageIcon } from 'lucide-react';
+import { ImagePlus, GripVertical, Sparkles, Loader2, ImageIcon, Star } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import type { Product } from '@/types/product';
+import { useSetMediaCover } from '@/hooks/useProducts';
 
 interface ProductContentProps {
   product: Product;
@@ -41,6 +42,8 @@ export function ProductContent({
   const [activeLang, setActiveLang] = useState<Lang>('es');
   const [isGenerating, setIsGenerating] = useState<Lang | 'all' | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const { mutate: setMediaCover, isPending: isSettingCover, variables: coverVariables } = useSetMediaCover();
 
   const handleTitleChange = (lang: Lang, value: string) => {
     onDescriptionsChange({
@@ -90,6 +93,17 @@ export function ProductContent({
     e.target.value = '';
   };
 
+  const handleSetCover = (mediaId: number) => {
+    setMediaCover(
+      { productId: product.id, mediaId },
+      {
+        onError: () => {
+          toast.error('Error al establecer la imagen como portada');
+        },
+      }
+    );
+  };
+
   // Galería: solo imágenes reales del servidor (media[]). No se usa thumbnail como
   // fallback porque puede ser null o el placeholder SVG, ambos causarían errores de
   // imagen corrupta en el navegador.
@@ -97,12 +111,14 @@ export function ProductContent({
     url: m.url,
     isCover: m.isCover,
     isPending: false as const,
+    id: m.id,
   }));
 
   const pendingPreviews = pendingImages.map((f) => ({
     url: URL.createObjectURL(f),
     isCover: false,
     isPending: true as const,
+    id: undefined,
   }));
 
   const allImages = [...serverImages, ...pendingPreviews];
@@ -198,35 +214,82 @@ export function ProductContent({
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-3 gap-3">
-            {allImages.map((img, i) => (
-              <div
-                key={i}
-                className="relative group aspect-square rounded-lg border border-border bg-muted overflow-hidden"
-              >
-                <img
-                  src={img.url}
-                  alt=""
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    // Ocultar la imagen rota y mostrar el placeholder del contenedor
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-                <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors flex items-center justify-center">
-                  <GripVertical className="w-5 h-5 text-foreground/0 group-hover:text-foreground/40 transition-colors" />
+            {allImages.map((img, i) => {
+              const isBeingSetAsCover = isSettingCover && coverVariables?.mediaId === img.id;
+              const canSetAsCover = !img.isCover && !img.isPending && img.id !== undefined;
+
+              return (
+                <div
+                  key={i}
+                  className={[
+                    'relative group aspect-square rounded-lg border bg-muted overflow-hidden transition-all',
+                    img.isCover
+                      ? 'ring-2 ring-amber-400 border-amber-400'
+                      : 'border-border',
+                    isBeingSetAsCover ? 'opacity-60' : '',
+                  ].join(' ')}
+                >
+                  <img
+                    src={img.url}
+                    alt=""
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      // Ocultar la imagen rota y mostrar el placeholder del contenedor
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+
+                  {/* Drag handle */}
+                  <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors flex items-center justify-center pointer-events-none">
+                    <GripVertical className="w-5 h-5 text-foreground/0 group-hover:text-foreground/40 transition-colors" />
+                  </div>
+
+                  {/* Icono estrella siempre visible en la imagen principal */}
+                  {img.isCover && (
+                    <div className="absolute top-1.5 right-1.5 bg-amber-400 text-amber-900 rounded-full p-0.5">
+                      <Star className="w-3 h-3 fill-current" />
+                    </div>
+                  )}
+
+                  {/* Badge "Principal" */}
+                  {img.isCover && (
+                    <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-primary text-primary-foreground text-[10px] font-semibold rounded">
+                      Principal
+                    </span>
+                  )}
+
+                  {/* Badge "Pendiente" */}
+                  {img.isPending && (
+                    <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-warning text-warning-foreground text-[10px] font-semibold rounded">
+                      Pendiente
+                    </span>
+                  )}
+
+                  {/* Overlay hover para establecer como portada */}
+                  {canSetAsCover && (
+                    <button
+                      type="button"
+                      onClick={() => handleSetCover(img.id!)}
+                      disabled={isSettingCover}
+                      className="absolute inset-0 flex flex-col items-end justify-end p-1.5 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                      title="Establecer como portada"
+                    >
+                      <span className="bg-black/60 text-white text-[10px] font-medium px-2 py-1 rounded flex items-center gap-1">
+                        <Star className="w-3 h-3" />
+                        Establecer portada
+                      </span>
+                    </button>
+                  )}
+
+                  {/* Spinner mientras se procesa esta imagen */}
+                  {isBeingSetAsCover && (
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <Loader2 className="w-5 h-5 text-white animate-spin drop-shadow" />
+                    </div>
+                  )}
                 </div>
-                {img.isCover && (
-                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-primary text-primary-foreground text-[10px] font-semibold rounded">
-                    Principal
-                  </span>
-                )}
-                {img.isPending && (
-                  <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 bg-warning text-warning-foreground text-[10px] font-semibold rounded">
-                    Pendiente
-                  </span>
-                )}
-              </div>
-            ))}
+              );
+            })}
 
             {/* Estado vacío: se muestra cuando no hay imágenes guardadas ni pendientes */}
             {allImages.length === 0 && (
