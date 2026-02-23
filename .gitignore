@@ -1,12 +1,3 @@
 node_modules
 dist
 .env
-
-# Laravel server
-server/.env
-server/vendor
-server/node_modules
-server/storage/logs/*
-server/storage/framework/cache/*
-server/storage/framework/sessions/*
-server/storage/framework/views/*
