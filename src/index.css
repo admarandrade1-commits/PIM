@@ -1,51 +1,129 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
 
 /* DISCOAZUL PIM - Design System 
    Optimizado para Alta Densidad de Datos & Branding Corporativo
 */
 
+@theme {
+  /* --- Colors --- */
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  /* Sidebar */
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  /* PIM Custom - Estado */
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-info: hsl(var(--info));
+  --color-info-foreground: hsl(var(--info-foreground));
+
+  /* Stock Levels */
+  --color-stock-high: hsl(var(--stock-high));
+  --color-stock-medium: hsl(var(--stock-medium));
+  --color-stock-low: hsl(var(--stock-low));
+  --color-stock-none: hsl(var(--stock-none));
+
+  /* Suppliers */
+  --color-supplier-ingram: hsl(var(--supplier-ingram));
+  --color-supplier-techdata: hsl(var(--supplier-techdata));
+  --color-supplier-vip: hsl(var(--supplier-vip));
+
+  /* --- Border Radius --- */
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  /* --- Animations --- */
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
 @layer base {
   :root {
-    /* --- MODO CLARO (Default) --- */
-    /* Fondo limpio (Gris azulado muy suave) para evitar fatiga visual */
     --background: 210 40% 98%;
     --foreground: 222.2 84% 4.9%;
 
-    /* Tarjetas y Paneles (Blanco puro) */
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    /* BRANDING: AZUL DISCOAZUL */
-    /* HSL: 215deg, 100%, 45% */
     --primary: 215 100% 45%;
-    --primary-foreground: 210 40% 98%; /* Texto blanco sobre botón azul */
+    --primary-foreground: 210 40% 98%;
 
-    /* Secundarios */
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
 
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%; /* Textos grises/placeholders */
+    --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 210 40% 93%; /* Hover en tablas */
+    --accent: 210 40% 93%;
     --accent-foreground: 222.2 47.4% 11.2%;
 
-    /* Alertas */
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    /* Bordes y Estructura */
-    --border: 214.3 31.8% 88%; /* Gris visible para separar columnas */
+    --border: 214.3 31.8% 88%;
     --input: 214.3 31.8% 88%;
-    --ring: 215 100% 45%; /* Foco azul */
+    --ring: 215 100% 45%;
 
     --radius: 0.5rem;
 
-    /* Sidebar Específico */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 215 100% 45%;
@@ -55,38 +133,32 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 215 100% 45%;
 
-    /* Tokens de Estado PIM */
-    --success: 142 76% 36%; /* Verde Stock Alto */
+    --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%; /* Naranja Stock Medio */
+    --warning: 38 92% 50%;
     --warning-foreground: 0 0% 0%;
-    --info: 215 100% 45%; /* Azul Info */
+    --info: 215 100% 45%;
     --info-foreground: 0 0% 100%;
 
-    /* Niveles de Stock Visuales */
     --stock-high: 142 76% 36%;
     --stock-medium: 38 92% 50%;
-    --stock-low: 0 84% 60%; /* Rojo Stock Bajo */
-    --stock-none: 0 0% 60%; /* Gris Agotado */
+    --stock-low: 0 84% 60%;
+    --stock-none: 0 0% 60%;
 
-    /* Proveedores (Badges) */
     --supplier-ingram: 217 91% 60%;
     --supplier-techdata: 262 83% 58%;
     --supplier-vip: 142 76% 36%;
   }
 
   .dark {
-    /* --- MODO OSCURO (Optimizado) --- */
-    /* Fondo Azul Marino Profundo (No negro puro) */
     --background: 222.2 47% 11%;
     --foreground: 210 40% 98%;
 
-    --card: 217 33% 17%; /* Tarjetas un poco más claras */
+    --card: 217 33% 17%;
     --card-foreground: 210 40% 98%;
     --popover: 217 33% 17%;
     --popover-foreground: 210 40% 98%;
 
-    /* Azul un poco más brillante para resaltar en oscuro */
     --primary: 215 100% 55%;
     --primary-foreground: 222.2 47.4% 11.2%;
 
@@ -96,17 +168,16 @@
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
 
-    --accent: 217.2 32.6% 22%; /* Hover más visible */
+    --accent: 217.2 32.6% 22%;
     --accent-foreground: 210 40% 98%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 22%; /* Bordes sutiles */
+    --border: 217.2 32.6% 22%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
 
-    /* Sidebar Dark */
     --sidebar-background: 222.2 47% 10%;
     --sidebar-foreground: 210 40% 90%;
     --sidebar-primary: 215 100% 55%;
@@ -149,7 +220,7 @@
     letter-spacing: -0.02em;
   }
 
-  /* Celdas editables (Parecen inputs invisibles) */
+  /* Celdas editables */
   .cell-editable {
     @apply bg-transparent border border-transparent hover:border-border hover:bg-accent/50 focus-within:bg-background focus-within:border-primary focus-within:ring-1 focus-within:ring-primary rounded-sm transition-all cursor-text px-1;
   }
