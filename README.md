@@ -6,29 +6,32 @@ Product Information Management system — catálogo de productos multiproveedor 
 
 | Capa | Tecnología | Puerto |
 |------|-----------|--------|
-| Frontend | React 18 + TypeScript + Vite + shadcn-ui + Tailwind | 8080 |
+| Frontend | React 19 + TypeScript + Vite + shadcn-ui + Tailwind | 8080 |
 | Backend | PHP 8.2 + Laravel 10 (Docker) | 3001 |
 | Base de datos | PostgreSQL 16 (Docker) | 5432 |
 
 ## Levantar el proyecto
 
-### Primera vez (build completo)
+### Primera vez (un solo comando)
 ```bash
-npm run db:up          # Levanta contenedor PostgreSQL
-npm run server:build   # Build imagen Docker de la API Laravel
-npm run server:up      # Levanta contenedor de la API
-npm install            # Instala dependencias frontend
-npm run dev:all        # Arranca frontend + backend juntos
+make up    # Instala deps, levanta DB + API, arranca frontend
 ```
 
 ### Desarrollo diario
 ```bash
-npm run dev:all        # Arranca frontend (Vite :8080) + backend (Laravel :3001)
+make dev   # Arranca frontend (Vite :8080) + backend (Laravel :3001)
 ```
 
-### Reset de base de datos
+### Otros comandos
 ```bash
-npm run db:reset       # Elimina volumen y reinicia con seed fresco (20 productos)
+make help       # Lista todos los comandos disponibles
+make reset      # Elimina volumen y reinicia BD con seed fresco
+make logs       # Logs de todos los servicios
+make logs-api   # Logs solo de la API
+make test       # Ejecuta tests
+make lint       # Ejecuta ESLint
+make docs       # Regenera docs de la API (Scribe)
+make clean      # Limpia dist, node_modules y contenedores
 ```
 
 ### Hot-swap de archivos PHP (sin rebuild)

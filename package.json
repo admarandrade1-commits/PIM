@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:server": "docker compose up api",
-    "dev:all": "concurrently \"npm run dev\" \"npm run dev:server\"",
+    "dev:all": "concurrently --names vite,api --prefix-colors cyan,magenta \"npm run dev\" \"docker compose up api\"",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d postgres",
