@@ -1,12 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchProducts, fetchProduct, updateProduct, uploadProductMedia, getProductPriceHistory, setProductMediaCover } from '@/api/products';
+import {
+  fetchProducts,
+  fetchProduct,
+  updateProduct,
+  uploadProductMedia,
+  setProductMediaCover,
+  getProductPriceHistory,
+} from '@/actions/products';
+import type { ProductsParams, UpdateProductPayload } from '@/actions/products';
 
-export function useProducts() {
+
+export function useProducts(params: ProductsParams = {}) {
   return useQuery({
-    queryKey: ['products'],
-    queryFn: fetchProducts,
+    queryKey: ['products', params],
+    queryFn: () => fetchProducts(params),
   });
 }
+
 
 export function useProduct(id: string) {
   return useQuery({
@@ -16,17 +26,19 @@ export function useProduct(id: string) {
   });
 }
 
+
 export function useUpdateProduct() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, updates }: { id: string; updates: Record<string, unknown> }) =>
-      updateProduct(id, updates),
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateProductPayload }) =>
+      updateProduct(id, payload),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
       queryClient.invalidateQueries({ queryKey: ['products', data.id] });
     },
   });
 }
+
 
 export function useUploadMedia() {
   const queryClient = useQueryClient();
@@ -49,6 +61,7 @@ export function useSetMediaCover() {
     },
   });
 }
+
 
 export function usePriceHistory(id: string) {
   return useQuery({

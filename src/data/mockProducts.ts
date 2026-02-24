@@ -1,4 +1,3 @@
-export type Supplier = 'Ingram' | 'TechData' | 'VIP';
 
 export type StockLevel = 'high' | 'medium' | 'low' | 'none';
 
@@ -9,7 +8,7 @@ export interface SupplierReliability {
 }
 
 export interface SupplierPricing {
-  supplier: Supplier;
+  supplier: string;
   cost: number;
   stock: number;
   deliveryDays: number;
@@ -24,7 +23,7 @@ export interface Product {
   brand: string;
   category: string;
   thumbnail: string;
-  mainSupplier: Supplier;
+  mainSupplier: string;
   costPrice: number;
   salePrice: number;
   stock: number;
@@ -460,4 +459,4 @@ export const mockProducts: Product[] = [
 
 export const brands = ['Samsung', 'Apple', 'Lenovo', 'HP', 'Google', 'Dell', 'Xiaomi', 'ASUS', 'OnePlus', 'Microsoft', 'Razer', 'Sony', 'Huawei', 'Acer', 'Nothing'];
 export const categories = ['Smartphones', 'Laptops', 'Tablets', 'Monitores'];
-export const suppliers: Supplier[] = ['Ingram', 'TechData', 'VIP'];
+export const suppliers: string[] = ['Ingram', 'TechData', 'VIP'];

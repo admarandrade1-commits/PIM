@@ -79,7 +79,7 @@ function ProductDetailContent({ product }: { product: Product }) {
       }
 
       // Primero metadatos, luego imágenes (secuencial para evitar registros huérfanos si falla)
-      await updateProduct({ id: product.id, updates: updatePayload });
+      await updateProduct({ id: product.id, payload: updatePayload });
 
       if (pendingImages.length > 0) {
         await uploadMedia({ id: product.id, files: pendingImages });
@@ -95,7 +95,7 @@ function ProductDetailContent({ product }: { product: Product }) {
 
   const handlePublish = useCallback(async () => {
     try {
-      await updateProduct({ id: product.id, updates: { status: 'active' } });
+      await updateProduct({ id: product.id, payload: { status: 'active' } });
       toast.success('Producto publicado');
     } catch {
       toast.error('Error al publicar el producto');
@@ -116,7 +116,7 @@ function ProductDetailContent({ product }: { product: Product }) {
         }
       }
     },
-    [product.supplierPricing]
+    [product]
   );
 
   const handleAddImages = useCallback((files: File[]) => {

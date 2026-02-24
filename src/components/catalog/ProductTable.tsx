@@ -78,8 +78,11 @@ export function ProductTable({
             <th className="px-2 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
               SKU
             </th>
-            <th className="px-2 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider min-w-[250px]">
+            <th className="px-2 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider min-w-62.5">
               Nombre
+            </th>
+            <th className="px-2 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              Marca
             </th>
             <th className="px-2 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
               Proveedor
@@ -90,7 +93,7 @@ export function ProductTable({
             <th className="px-2 py-2 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
               PVP
             </th>
-            <th className="px-2 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider min-w-[100px]">
+            <th className="px-2 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider min-w-25">
               Stock
             </th>
             <th className="px-2 py-2 text-center text-xs font-medium text-muted-foreground uppercase tracking-wider">
@@ -142,6 +145,9 @@ export function ProductTable({
               </td>
               <td className="px-2 py-1.5">
                 <span className="text-sm font-medium line-clamp-1">{product.name}</span>
+              </td>
+              <td className="px-2 py-1.5">
+                <span className="text-xs text-muted-foreground">{product.brand}</span>
               </td>
               <td className="px-2 py-1.5">
                 <SupplierBadge supplier={product.mainSupplier} />

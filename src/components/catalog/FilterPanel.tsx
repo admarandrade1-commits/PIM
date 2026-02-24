@@ -2,77 +2,45 @@ import { useState } from 'react';
 import { ChevronRight, X, Filter } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { ProductsParams } from '@/actions/products';
+
+export type FilterState = Omit<ProductsParams, 'after_id' | 'per_page'>;
 
 interface FilterPanelProps {
   isOpen: boolean;
   onToggle: () => void;
-  selectedBrands: string[];
-  selectedCategories: string[];
-  selectedSuppliers: string[];
-  availableBrands: string[];
-  availableCategories: string[];
-  availableSuppliers: string[];
-  onBrandChange: (brands: string[]) => void;
-  onCategoryChange: (categories: string[]) => void;
-  onSupplierChange: (suppliers: string[]) => void;
+  filters: FilterState;
+  onFilterChange: (updates: Partial<FilterState>) => void;
   onClearAll: () => void;
 }
 
 export function FilterPanel({
   isOpen,
   onToggle,
-  selectedBrands,
-  selectedCategories,
-  selectedSuppliers,
-  availableBrands,
-  availableCategories,
-  availableSuppliers,
-  onBrandChange,
-  onCategoryChange,
-  onSupplierChange,
+  filters,
+  onFilterChange,
   onClearAll,
 }: FilterPanelProps) {
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(
-    new Set(['brand', 'category', 'supplier'])
+  const [expanded, setExpanded] = useState<Set<string>>(
+    new Set(['search', 'brand', 'category', 'supplier'])
   );
 
-  const toggleSection = (section: string) => {
-    const newExpanded = new Set(expandedSections);
-    if (newExpanded.has(section)) {
-      newExpanded.delete(section);
-    } else {
-      newExpanded.add(section);
-    }
-    setExpandedSections(newExpanded);
+  const toggle = (section: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(section)) next.delete(section);
+      else next.add(section);
+      return next;
+    });
   };
 
-  const handleBrandToggle = (brand: string) => {
-    if (selectedBrands.includes(brand)) {
-      onBrandChange(selectedBrands.filter((b) => b !== brand));
-    } else {
-      onBrandChange([...selectedBrands, brand]);
-    }
-  };
-
-  const handleCategoryToggle = (category: string) => {
-    if (selectedCategories.includes(category)) {
-      onCategoryChange(selectedCategories.filter((c) => c !== category));
-    } else {
-      onCategoryChange([...selectedCategories, category]);
-    }
-  };
-
-  const handleSupplierToggle = (supplier: string) => {
-    if (selectedSuppliers.includes(supplier)) {
-      onSupplierChange(selectedSuppliers.filter((s) => s !== supplier));
-    } else {
-      onSupplierChange([...selectedSuppliers, supplier]);
-    }
-  };
-
-  const totalFilters =
-    selectedBrands.length + selectedCategories.length + selectedSuppliers.length;
+  const activeCount = Object.values(filters).filter(
+    (v) => v !== undefined && v !== '' && v !== false
+  ).length;
 
   if (!isOpen) {
     return (
@@ -84,9 +52,9 @@ export function FilterPanel({
       >
         <Filter className="w-4 h-4 mr-2" />
         Filtros
-        {totalFilters > 0 && (
+        {activeCount > 0 && (
           <span className="ml-2 px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
-            {totalFilters}
+            {activeCount}
           </span>
         )}
       </Button>
@@ -95,15 +63,15 @@ export function FilterPanel({
 
   return (
     <>
-      <div className="w-64"/>
-      <aside className="w-64 border-l border-border bg-card flex flex-col h-full fixed right-0">
+      <div className="w-64" />
+      <aside className="w-64 border-l border-border bg-card flex flex-col h-full fixed right-0 top-0">
         <div className="flex items-center justify-between p-4 border-b border-border">
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4" />
             <h3 className="font-semibold text-sm">Filtros</h3>
-            {totalFilters > 0 && (
+            {activeCount > 0 && (
               <span className="px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
-                {totalFilters}
+                {activeCount}
               </span>
             )}
           </div>
@@ -112,7 +80,7 @@ export function FilterPanel({
           </Button>
         </div>
 
-        {totalFilters > 0 && (
+        {activeCount > 0 && (
           <div className="px-4 py-2 border-b border-border">
             <Button
               variant="ghost"
@@ -125,72 +93,113 @@ export function FilterPanel({
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          <FilterSection
-            title="Marca"
-            isExpanded={expandedSections.has('brand')}
-            onToggle={() => toggleSection('brand')}
-            count={selectedBrands.length}
-          >
-            <div className="space-y-2 pt-2">
-              {availableBrands.map((brand) => (
-                <label
-                  key={brand}
-                  className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
-                >
-                  <Checkbox
-                    checked={selectedBrands.includes(brand)}
-                    onCheckedChange={() => handleBrandToggle(brand)}
-                  />
-                  {brand}
-                </label>
-              ))}
+        <div className="flex-1 overflow-y-auto p-4 space-y-1">
+          <FilterSection title="Búsqueda" id="search" expanded={expanded} onToggle={toggle}>
+            <Input
+              placeholder="Nombre, SKU o EAN..."
+              value={filters.search ?? ''}
+              onChange={(e) => onFilterChange({ search: e.target.value || undefined })}
+              className="h-8 text-sm"
+            />
+          </FilterSection>
+
+          <FilterSection title="Marca" id="brand" expanded={expanded} onToggle={toggle}>
+            <Input
+              placeholder="samsung"
+              value={filters.brand ?? ''}
+              onChange={(e) => onFilterChange({ brand: e.target.value || undefined })}
+              className="h-8 text-sm"
+            />
+          </FilterSection>
+
+          <FilterSection title="Categoría" id="category" expanded={expanded} onToggle={toggle}>
+            <Input
+              placeholder="laptops"
+              value={filters.category ?? ''}
+              onChange={(e) => onFilterChange({ category: e.target.value || undefined })}
+              className="h-8 text-sm"
+            />
+          </FilterSection>
+
+          <FilterSection title="Proveedor" id="supplier" expanded={expanded} onToggle={toggle}>
+            <Input
+              placeholder="lamee"
+              value={filters.supplier ?? ''}
+              onChange={(e) => onFilterChange({ supplier: e.target.value || undefined })}
+              className="h-8 text-sm"
+            />
+          </FilterSection>
+
+          <FilterSection title="SKU" id="sku" expanded={expanded} onToggle={toggle}>
+            <Input
+              placeholder="SM-S928"
+              value={filters.sku ?? ''}
+              onChange={(e) => onFilterChange({ sku: e.target.value || undefined })}
+              className="h-8 text-sm"
+            />
+          </FilterSection>
+
+          <FilterSection title="EAN" id="ean" expanded={expanded} onToggle={toggle}>
+            <Input
+              placeholder="8806095373287"
+              value={filters.ean ?? ''}
+              onChange={(e) => onFilterChange({ ean: e.target.value || undefined })}
+              className="h-8 text-sm"
+            />
+          </FilterSection>
+
+          <FilterSection title="Estado" id="status" expanded={expanded} onToggle={toggle}>
+            <Select
+              value={filters.status ?? 'all'}
+              onValueChange={(v) =>
+                onFilterChange({ status: v === 'all' ? undefined : (v as FilterState['status']) })
+              }
+            >
+              <SelectTrigger className="h-8 text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="active">Activo</SelectItem>
+                <SelectItem value="inactive">Inactivo</SelectItem>
+                <SelectItem value="draft">Borrador</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterSection>
+
+          <FilterSection title="Precio coste" id="price" expanded={expanded} onToggle={toggle}>
+            <div className="flex gap-2">
+              <Input
+                type="number"
+                placeholder="Mín."
+                value={filters.min_price ?? ''}
+                onChange={(e) =>
+                  onFilterChange({ min_price: e.target.value ? Number(e.target.value) : undefined })
+                }
+                className="h-8 text-sm"
+              />
+              <Input
+                type="number"
+                placeholder="Máx."
+                value={filters.max_price ?? ''}
+                onChange={(e) =>
+                  onFilterChange({ max_price: e.target.value ? Number(e.target.value) : undefined })
+                }
+                className="h-8 text-sm"
+              />
             </div>
           </FilterSection>
 
-          <FilterSection
-            title="Categoría"
-            isExpanded={expandedSections.has('category')}
-            onToggle={() => toggleSection('category')}
-            count={selectedCategories.length}
-          >
-            <div className="space-y-2 pt-2">
-              {availableCategories.map((category) => (
-                <label
-                  key={category}
-                  className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
-                >
-                  <Checkbox
-                    checked={selectedCategories.includes(category)}
-                    onCheckedChange={() => handleCategoryToggle(category)}
-                  />
-                  {category}
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-
-          <FilterSection
-            title="Proveedor"
-            isExpanded={expandedSections.has('supplier')}
-            onToggle={() => toggleSection('supplier')}
-            count={selectedSuppliers.length}
-          >
-            <div className="space-y-2 pt-2">
-              {availableSuppliers.map((supplier) => (
-                <label
-                  key={supplier}
-                  className="flex items-center gap-2 text-sm cursor-pointer hover:text-foreground text-muted-foreground"
-                >
-                  <Checkbox
-                    checked={selectedSuppliers.includes(supplier)}
-                    onCheckedChange={() => handleSupplierToggle(supplier)}
-                  />
-                  {supplier}
-                </label>
-              ))}
-            </div>
-          </FilterSection>
+          <div className="flex items-center gap-2 px-1 pt-3">
+            <Checkbox
+              id="in_stock"
+              checked={filters.in_stock === true}
+              onCheckedChange={(checked) =>
+                onFilterChange({ in_stock: checked === true ? true : undefined })
+              }
+            />
+            <Label htmlFor="in_stock" className="text-sm cursor-pointer">Solo con stock</Label>
+          </div>
         </div>
       </aside>
     </>
@@ -198,42 +207,29 @@ export function FilterPanel({
 }
 
 interface FilterSectionProps {
+  id: string;
   title: string;
-  isExpanded: boolean;
-  onToggle: () => void;
-  count: number;
+  expanded: Set<string>;
+  onToggle: (id: string) => void;
   children: React.ReactNode;
 }
 
-function FilterSection({
-  title,
-  isExpanded,
-  onToggle,
-  count,
-  children,
-}: FilterSectionProps) {
+function FilterSection({ id, title, expanded, onToggle, children }: FilterSectionProps) {
+  const isExpanded = expanded.has(id);
   return (
     <div>
       <button
-        onClick={onToggle}
-        className="flex items-center justify-between w-full text-sm font-medium hover:text-foreground"
+        onClick={() => onToggle(id)}
+        className="flex items-center justify-between w-full py-2 text-sm font-medium hover:text-foreground text-foreground/80"
       >
         <div className="flex items-center gap-2">
           <ChevronRight
-            className={cn(
-              'w-4 h-4 transition-transform',
-              isExpanded && 'rotate-90'
-            )}
+            className={cn('w-4 h-4 transition-transform', isExpanded && 'rotate-90')}
           />
           {title}
         </div>
-        {count > 0 && (
-          <span className="px-1.5 py-0.5 bg-accent text-accent-foreground text-xs rounded">
-            {count}
-          </span>
-        )}
       </button>
-      {isExpanded && children}
+      {isExpanded && <div className="pb-3">{children}</div>}
     </div>
   );
 }

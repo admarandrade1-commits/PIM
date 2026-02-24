@@ -1,12 +1,11 @@
 import { cn } from '@/lib/utils';
-import type { Supplier } from '@/data/mockProducts';
 
 interface SupplierBadgeProps {
-  supplier: Supplier;
+  supplier: string;
   className?: string;
 }
 
-const supplierStyles: Record<Supplier, string> = {
+const supplierStyles: Record<string, string> = {
   Ingram: 'bg-supplier-ingram/20 text-supplier-ingram border-supplier-ingram/30',
   TechData: 'bg-supplier-techdata/20 text-supplier-techdata border-supplier-techdata/30',
   VIP: 'bg-supplier-vip/20 text-supplier-vip border-supplier-vip/30',

@@ -1,80 +1,71 @@
-import { useState, useMemo } from 'react';
-import { Search, Plus, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, Loader2 } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ProductTable } from '@/components/catalog/ProductTable';
 import { FilterPanel } from '@/components/catalog/FilterPanel';
-import { BulkActionsBar } from '@/components/catalog/BulkActionsBar';
 import { ExportDialog } from '@/components/catalog/ExportDialog';
+import { CursorPagination } from '@/components/catalog/CursorPagination';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useProducts, useUpdateProduct } from '@/hooks/useProducts';
+import type { FilterState } from '@/components/catalog/FilterPanel';
 import type { Product } from '@/types/product';
 import { toast } from 'sonner';
 
+const EMPTY_FILTERS: FilterState = {};
+
 export default function CatalogPage() {
-  const { data: products = [], isLoading, error } = useProducts();
+  const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
+  const [isFilterOpen, setIsFilterOpen] = useState(true);
+  const [cursorStack, setCursorStack] = useState<(number | undefined)[]>([undefined]);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const currentCursor = cursorStack[pageIndex];
+  const { data, isLoading, isFetching, error } = useProducts({
+    ...filters,
+    ...(currentCursor !== undefined ? { after_id: currentCursor } : {}),
+  });
+  const products = data?.data ?? [];
+
   const updateMutation = useUpdateProduct();
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [isFilterOpen, setIsFilterOpen] = useState(true);
-
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedSuppliers, setSelectedSuppliers] = useState<string[]>([]);
-
-  const availableBrands = useMemo(() => [...new Set(products.map((p) => p.brand))].sort(), [products]);
-  const availableCategories = useMemo(() => [...new Set(products.map((p) => p.category))].sort(), [products]);
-  const availableSuppliers = useMemo(() => [...new Set(products.map((p) => p.mainSupplier))].sort(), [products]);
-
-  const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
-      if (product.status === 'draft') return false;
-      if (searchQuery) {
-        const query = searchQuery.toLowerCase();
-        const matchesSearch =
-          product.name.toLowerCase().includes(query) ||
-          product.sku.toLowerCase().includes(query) ||
-          product.ean.includes(query);
-        if (!matchesSearch) return false;
-      }
-      if (selectedBrands.length > 0 && !selectedBrands.includes(product.brand)) return false;
-      if (selectedCategories.length > 0 && !selectedCategories.includes(product.category)) return false;
-      if (selectedSuppliers.length > 0 && !selectedSuppliers.includes(product.mainSupplier)) return false;
-      return true;
-    });
-  }, [products, searchQuery, selectedBrands, selectedCategories, selectedSuppliers]);
-
-  const handleProductUpdate = (id: string, updates: Partial<Product>) => {
-    const apiUpdates: Record<string, unknown> = {};
-    // El back acepta: status, pricing_mode, attributes, descriptions, winner_supplier_name
-    if (updates.isActive !== undefined) apiUpdates.status = updates.isActive ? 'active' : 'inactive';
-    if (updates.costPrice !== undefined) apiUpdates.cost_price = updates.costPrice;
-    if (updates.salePrice !== undefined) apiUpdates.sale_price = updates.salePrice;
-
-    updateMutation.mutate(
-      { id, updates: apiUpdates },
-      { onSuccess: () => toast.success('Producto actualizado') }
-    );
+  const handleFilterChange = (updates: Partial<FilterState>) => {
+    setFilters((prev) => ({ ...prev, ...updates }));
+    setCursorStack([undefined]);
+    setPageIndex(0);
   };
 
   const handleClearFilters = () => {
-    setSelectedBrands([]);
-    setSelectedCategories([]);
-    setSelectedSuppliers([]);
+    setFilters(EMPTY_FILTERS);
+    setCursorStack([undefined]);
+    setPageIndex(0);
   };
 
-  const handleBulkEdit = () => {
-    toast.info(`Editando ${selectedIds.size} productos...`);
+  const handleNextPage = () => {
+    if (data?.has_more && data?.next_cursor != null) {
+      const nextCursor = data.next_cursor;
+      setCursorStack((prev) => {
+        const updated = [...prev];
+        updated[pageIndex + 1] = nextCursor;
+        return updated;
+      });
+      setPageIndex((i) => i + 1);
+    }
   };
 
-  const handleBulkExport = () => {
-    toast.success(`${selectedIds.size} productos exportados`);
+  const handlePrevPage = () => {
+    if (pageIndex > 0) setPageIndex((i) => i - 1);
   };
 
-  const handleBulkDelete = () => {
-    toast.error(`${selectedIds.size} productos eliminados`);
-    setSelectedIds(new Set());
+  const handleProductUpdate = (id: string, updates: Partial<Product>) => {
+    const payload: Parameters<typeof updateMutation.mutate>[0]['payload'] = {};
+    if (updates.isActive !== undefined) payload.status = updates.isActive ? 'active' : 'inactive';
+    if (updates.costPrice !== undefined) payload.cost_price = updates.costPrice;
+    if (updates.salePrice !== undefined) payload.sale_price = updates.salePrice;
+    updateMutation.mutate(
+      { id, payload },
+      { onSuccess: () => toast.success('Producto actualizado') }
+    );
   };
 
   if (error) {
@@ -91,11 +82,14 @@ export default function CatalogPage() {
     <MainLayout>
       <div className="flex h-full">
         <div className="flex-1 flex flex-col min-w-0">
+          {/* Header */}
           <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-card/50">
             <div>
               <h1 className="text-xl font-semibold">Catálogo de Productos</h1>
               <p className="text-sm text-muted-foreground mt-0.5">
-                {filteredProducts.length} de {products.length} productos
+                {data?.total != null
+                  ? `${data.total.toLocaleString('es-ES')} productos en total`
+                  : <span className="inline-block w-24 h-3.5 rounded bg-muted animate-pulse" />}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -107,27 +101,15 @@ export default function CatalogPage() {
             </div>
           </header>
 
-          <div className="px-6 py-3 border-b border-border">
-            <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="Buscar por nombre, SKU o EAN..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 h-9"
-              />
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-auto">
+          {/* Tabla — padding inferior para que la barra flotante no tape contenido */}
+          <div className="flex-1 overflow-auto pb-20">
             {isLoading ? (
               <div className="flex items-center justify-center h-full">
                 <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
               </div>
             ) : (
               <ProductTable
-                products={filteredProducts}
+                products={products}
                 selectedIds={selectedIds}
                 onSelectionChange={setSelectedIds}
                 onProductUpdate={handleProductUpdate}
@@ -136,28 +118,22 @@ export default function CatalogPage() {
           </div>
         </div>
 
+        {/* Panel lateral de filtros */}
         <FilterPanel
           isOpen={isFilterOpen}
-          onToggle={() => setIsFilterOpen(!isFilterOpen)}
-          selectedBrands={selectedBrands}
-          selectedCategories={selectedCategories}
-          selectedSuppliers={selectedSuppliers}
-          availableBrands={availableBrands}
-          availableCategories={availableCategories}
-          availableSuppliers={availableSuppliers}
-          onBrandChange={setSelectedBrands}
-          onCategoryChange={setSelectedCategories}
-          onSupplierChange={setSelectedSuppliers}
+          onToggle={() => setIsFilterOpen((v) => !v)}
+          filters={filters}
+          onFilterChange={handleFilterChange}
           onClearAll={handleClearFilters}
         />
       </div>
 
-      <BulkActionsBar
-        selectedCount={selectedIds.size}
-        onEdit={handleBulkEdit}
-        onExport={handleBulkExport}
-        onDelete={handleBulkDelete}
-        onClear={() => setSelectedIds(new Set())}
+      <CursorPagination
+        page={pageIndex}
+        hasMore={data?.has_more ?? false}
+        isFetching={isFetching}
+        onPrev={handlePrevPage}
+        onNext={handleNextPage}
       />
     </MainLayout>
   );
