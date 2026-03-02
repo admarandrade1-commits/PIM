@@ -7,9 +7,11 @@ import { BulkActionsBar } from '@/components/catalog/BulkActionsBar';
 import { PagePagination } from '@/components/catalog/PagePagination';
 import { useProducts } from '@/hooks/api/useProducts';
 import type { FilterState } from '@/components/catalog/FilterPanel';
-import type { Product } from '@/types/products/product';
 import { toast } from 'sonner';
 import { useGetBrands } from '@/hooks/api/useBrands';
+import { useGetSuppliers } from '@/hooks/api/useSuppliers';
+import { ProductData } from '@/types/products/product';
+import { useGetCategories } from '@/hooks/api/useCategory';
 
 const EMPTY_FILTERS: FilterState = {};
 
@@ -19,19 +21,13 @@ export default function CatalogPage() {
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-  const { data, isLoading, isFetching, error } = useProducts({ ...filters, page });
+  const { data, isFetching, error } = useProducts({ ...filters, page });
   const products = data?.data ?? [];
 
   const { data: brandsData } = useGetBrands();
+  const { data: suppliersData } = useGetSuppliers();
+  const { data: categoriesData } = useGetCategories();
 
-  // const updateMutation = useUpdateProduct();
-
-  // const { data: categoriesData } = useCategories();
-  // const { data: suppliersData } = useSuppliers();
-
-  const brands = brandsData?.map((b) => b.name) ?? [];
-  // const categories = categoriesData?.map((c) => c.name) ?? [];
-  // const suppliers = suppliersData?.map((s) => s.name) ?? [];
 
   const handleFilterChange = (updates: Partial<FilterState>) => {
     setFilters((prev) => ({ ...prev, ...updates }));
@@ -47,15 +43,8 @@ export default function CatalogPage() {
     setPage(newPage);
   };
 
-  const handleProductUpdate = (id: string, updates: Partial<Product>) => {
-    const payload: Parameters<typeof updateMutation.mutate>[0]['payload'] = {};
-    if (updates.isActive !== undefined) payload.status = updates.isActive ? 'active' : 'inactive';
-    if (updates.costPrice !== undefined) payload.cost_price = updates.costPrice;
-    if (updates.salePrice !== undefined) payload.sale_price = updates.salePrice;
-    updateMutation.mutate(
-      { id, payload },
-      { onSuccess: () => toast.success('Producto actualizado') }
-    );
+  const handleProductUpdate = (id: string, updates: Partial<ProductData>) => {
+    return;
   };
 
   if (error) {
@@ -129,9 +118,9 @@ export default function CatalogPage() {
           filters={filters}
           onFilterChange={handleFilterChange}
           onClearAll={handleClearFilters}
-          brands={brands}
-          categories={[]}
-          suppliers={[]}
+          brands={brandsData ?? []}
+          categories={categoriesData ?? []}
+          suppliers={suppliersData ?? []}
         />
       </div>
 

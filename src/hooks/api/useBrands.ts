@@ -1,4 +1,4 @@
-import { getBrandsAction } from "@/actions/brands/brands";
+import { getBrandsAction } from "@/actions/brands/brands-action";
 import { Brand } from "@/types/brands/brands";
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 

@@ -1,12 +1,10 @@
 import {
   useQuery,
-  useMutation,
-  useQueryClient,
   keepPreviousData,
   UseQueryResult,
 } from "@tanstack/react-query";
-import { getProductsAction } from "@/actions/products/products";
-import type { ProductsParams } from "@/actions/products/products";
+import { getProductsAction } from "@/actions/products/products-action";
+import type { ProductsParams } from "@/actions/products/products-action";
 import { GetProductsResponse } from "@/types/products/product";
 
 export function useProducts(params: ProductsParams = {}):UseQueryResult<GetProductsResponse> {

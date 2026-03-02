@@ -9,7 +9,7 @@ export interface ProductsParams {
   sku?: string;
   ean?: string;
   brand?: string | string[];
-  category?: string;
+  category?: string | string[];
   supplier?: string;
   status?: ProductStatus;
   min_price?: number;

@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Search, X, SlidersHorizontal, ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { ProductsParams } from '@/actions/products/products';
+import type { ProductsParams } from '@/actions/products/products-action';
+import { Brand } from '@/types/brands/brands';
+import { Supplier } from '@/types/suppliers/supliers';
+import { Category } from '@/types/categories/categories';
 
 export type FilterState = Omit<ProductsParams, 'page' | 'per_page'>;
 
@@ -11,9 +14,9 @@ interface FilterPanelProps {
   filters: FilterState;
   onFilterChange: (updates: Partial<FilterState>) => void;
   onClearAll: () => void;
-  brands?: string[];
-  categories?: string[];
-  suppliers?: string[];
+  brands?: Brand[];
+  categories?: Category[];
+  suppliers?: Supplier[];
 }
 
 const inputClass =
@@ -35,6 +38,12 @@ export function FilterPanel({
       ? [filters.brand]
       : [];
 
+  const selectedCategories = Array.isArray(filters.category)
+    ? filters.category
+    : filters.category
+      ? [filters.category]
+      : [];
+
   const selectedStatus = Array.isArray(filters.status)
     ? filters.status
     : filters.status
@@ -43,6 +52,7 @@ export function FilterPanel({
 
   const activeCount = Object.entries(filters).filter(([k, v]) => {
     if (k === 'brand') return selectedBrands.length > 0;
+    if (k === 'category') return selectedCategories.length > 0;
     if (k === 'status') return selectedStatus.length > 0;
     return v !== undefined && v !== '' && v !== false;
   }).length;
@@ -66,11 +76,25 @@ export function FilterPanel({
     );
   }
 
-  const handleBrandToggle = (brand: string) => {
-    const next = selectedBrands.includes(brand)
-      ? selectedBrands.filter((b) => b !== brand)
-      : [...selectedBrands, brand];
+  const brandOptions: FilterOption[] = brands.map((b) => ({ value: b.slug, label: b.name }));
+  const categoryOptions: FilterOption[] = categories.map((c) => {
+    const es = c.translations?.es;
+    return { value: es?.slug ?? c.code, label: es?.name ?? c.code };
+  });
+  const supplierOptions: FilterOption[] = suppliers.map((s) => ({ value: s.code, label: s.name }));
+
+  const handleBrandToggle = (slug: string) => {
+    const next = selectedBrands.includes(slug)
+      ? selectedBrands.filter((b) => b !== slug)
+      : [...selectedBrands, slug];
     onFilterChange({ brand: next.length > 0 ? next : undefined });
+  };
+
+  const handleCategoryToggle = (slug: string) => {
+    const next = selectedCategories.includes(slug)
+      ? selectedCategories.filter((c) => c !== slug)
+      : [...selectedCategories, slug];
+    onFilterChange({ category: next.length > 0 ? next : undefined });
   };
 
   return (
@@ -116,31 +140,30 @@ export function FilterPanel({
         </div>
 
         {/* Marcas: colapsable + buscador + multi-select */}
-        {brands.length > 0 && (
+        {brandOptions.length > 0 && (
           <CollapsibleMultiSelect
             title="Marca"
-            options={brands}
+            options={brandOptions}
             selected={selectedBrands}
             onToggle={handleBrandToggle}
           />
         )}
 
-
-        {/* Categorías como pills simples */}
-        {categories.length > 0 && (
-          <PillSection
+        {/* Categorías: colapsable + buscador + multi-select */}
+        {categoryOptions.length > 0 && (
+          <CollapsibleMultiSelect
             title="Categoría"
-            options={categories}
-            selected={typeof filters.category === 'string' ? filters.category : undefined}
-            onSelect={(v) => onFilterChange({ category: v })}
+            options={categoryOptions}
+            selected={selectedCategories}
+            onToggle={handleCategoryToggle}
           />
         )}
 
         {/* Proveedores como pills simples */}
-        {suppliers.length > 0 && (
+        {supplierOptions.length > 0 && (
           <PillSection
             title="Proveedor"
-            options={suppliers}
+            options={supplierOptions}
             selected={typeof filters.supplier === 'string' ? filters.supplier : undefined}
             onSelect={(v) => onFilterChange({ supplier: v })}
           />
@@ -206,11 +229,18 @@ export function FilterPanel({
   );
 }
 
+/* ── FilterOption ───────────────────────────────────────── */
+
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
 /* ── CollapsibleMultiSelect ─────────────────────────────── */
 
 interface CollapsibleMultiSelectProps {
   title: string;
-  options: string[];
+  options: FilterOption[];
   selected: string[];
   onToggle: (value: string) => void;
 }
@@ -224,9 +254,8 @@ function CollapsibleMultiSelect({
   const [open, setOpen] = useState(true);
   const [search, setSearch] = useState('');
 
-  const filtered = options.filter((o) =>
-    o.toLowerCase().includes(search.toLowerCase())
-  );
+  const labelByValue = new Map(options.map((o) => [o.value, o.label]));
+  const getLabel = (value: string) => labelByValue.get(value) ?? value;
 
   return (
     <div className="space-y-2 border-b border-brand-border/60 pb-4">
@@ -276,33 +305,33 @@ function CollapsibleMultiSelect({
 
           {/* Pills scrollables: seleccionadas primero */}
           <div className="max-h-44 overflow-y-auto scrollbar-thin">
-            {filtered.length === 0 && selected.filter((s) => s.toLowerCase().includes(search.toLowerCase())).length === 0 && (
+            {options.length === 0 && selected.filter((s) => getLabel(s).toLowerCase().includes(search.toLowerCase())).length === 0 && (
               <p className="text-xs text-brand-text-muted py-2 text-center">Sin resultados</p>
             )}
             <div className="flex flex-wrap gap-2 py-1">
               {/* Seleccionadas al principio */}
               {selected
-                .filter((s) => s.toLowerCase().includes(search.toLowerCase()))
-                .map((opt) => (
+                .filter((s) => getLabel(s).toLowerCase().includes(search.toLowerCase()))
+                .map((val) => (
                   <button
-                    key={opt}
-                    onClick={() => onToggle(opt)}
+                    key={val}
+                    onClick={() => onToggle(val)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-primary text-white text-xs font-semibold rounded-full shadow-sm hover:bg-brand-primary/80 transition-colors"
                   >
-                    {opt}
+                    {getLabel(val)}
                     <X className="w-3 h-3" />
                   </button>
                 ))}
               {/* No seleccionadas */}
-              {filtered
-                .filter((opt) => !selected.includes(opt))
+              {options
+                .filter((opt) => !selected.includes(opt.value) && opt.label.toLowerCase().includes(search.toLowerCase()))
                 .map((opt) => (
                   <button
-                    key={opt}
-                    onClick={() => onToggle(opt)}
+                    key={opt.value}
+                    onClick={() => onToggle(opt.value)}
                     className="px-3 py-1.5 bg-white border border-brand-border text-brand-text-main text-xs font-medium rounded-full hover:border-brand-primary hover:text-brand-primary transition-colors"
                   >
-                    {opt}
+                    {opt.label}
                   </button>
                 ))}
             </div>
@@ -400,33 +429,35 @@ function AvailabilitySection({ filters, onFilterChange }: AvailabilitySectionPro
 
 interface PillSectionProps {
   title: string;
-  options: string[];
+  options: FilterOption[];
   selected: string | undefined;
   onSelect: (v: string | undefined) => void;
 }
 
 function PillSection({ title, options, selected, onSelect }: PillSectionProps) {
+  const selectedLabel = options.find((o) => o.value === selected)?.label ?? selected;
+
   return (
     <div className="space-y-3">
       <label className="text-[10px] font-bold text-brand-text-main uppercase tracking-wider">{title}</label>
       <div className="flex flex-wrap gap-2">
         {selected && (
           <span className="px-3 py-1.5 bg-brand-primary text-white text-xs font-semibold rounded-full flex items-center gap-1 shadow-sm">
-            {selected}
+            {selectedLabel}
             <button onClick={() => onSelect(undefined)} className="ml-0.5 hover:opacity-70 transition-opacity">
               <X className="w-3 h-3" />
             </button>
           </span>
         )}
         {options
-          .filter((opt) => opt !== selected)
+          .filter((opt) => opt.value !== selected)
           .map((opt) => (
             <button
-              key={opt}
-              onClick={() => onSelect(opt)}
+              key={opt.value}
+              onClick={() => onSelect(opt.value)}
               className="px-3 py-1.5 bg-white border border-brand-border text-brand-text-main text-xs font-medium rounded-full hover:border-brand-primary hover:text-brand-primary transition-colors"
             >
-              {opt}
+              {opt.label}
             </button>
           ))}
       </div>
