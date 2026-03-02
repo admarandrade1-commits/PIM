@@ -2,7 +2,7 @@ import { Home, Truck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import type { Product } from '@/types/product';
+import type { Product } from '@/types/products/product';
 
 interface MultiWarehouseStockProps {
   product: Product;

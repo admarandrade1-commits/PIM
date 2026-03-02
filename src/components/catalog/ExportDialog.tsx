@@ -80,10 +80,10 @@ export function ExportDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Download className="w-4 h-4 mr-2" />
+        <button className="flex items-center gap-2 px-4 py-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-white/70 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-800 text-sky-700 dark:text-sky-300 text-sm font-medium backdrop-blur-sm shadow-sm transition-all">
+          <Download className="w-4 h-4" />
           Exportar
-        </Button>
+        </button>
       </DialogTrigger>
 
       <DialogContent className="max-w-2xl">

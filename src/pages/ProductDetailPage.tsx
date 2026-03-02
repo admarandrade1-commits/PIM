@@ -8,11 +8,11 @@ import { SupplierCompetition } from '@/components/product/SupplierCompetition';
 import { PriceHistoryChart } from '@/components/product/PriceHistoryChart';
 import { RealMarginCalculator } from '@/components/product/RealMarginCalculator';
 import { MultiWarehouseStock } from '@/components/product/MultiWarehouseStock';
-import { useProduct, useUpdateProduct, useUploadMedia } from '@/hooks/useProducts';
+import { useProduct, useUpdateProduct, useUploadMedia } from '@/hooks/api/useProducts';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import type { Product } from '@/types/product';
+import type { Product } from '@/types/products/product';
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();

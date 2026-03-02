@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Ghost, EyeOff, AlertTriangle, DollarSign, Package, Loader2 } from 'lucide-react';
-import { useProducts } from '@/hooks/useProducts';
+import { useProducts } from '@/hooks/api/useProducts';
 import { toast } from 'sonner';
 
 export default function ZombiProductsPage() {

@@ -1,14 +1,9 @@
 import { useState } from 'react';
-import { ChevronRight, X, Filter } from 'lucide-react';
+import { Search, X, SlidersHorizontal, ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { ProductsParams } from '@/actions/products';
+import type { ProductsParams } from '@/actions/products/products';
 
-export type FilterState = Omit<ProductsParams, 'after_id' | 'per_page'>;
+export type FilterState = Omit<ProductsParams, 'page' | 'per_page'>;
 
 interface FilterPanelProps {
   isOpen: boolean;
@@ -16,7 +11,13 @@ interface FilterPanelProps {
   filters: FilterState;
   onFilterChange: (updates: Partial<FilterState>) => void;
   onClearAll: () => void;
+  brands?: string[];
+  categories?: string[];
+  suppliers?: string[];
 }
+
+const inputClass =
+  'w-full px-3 py-2 bg-white border border-brand-border rounded-xl text-sm text-brand-text-main placeholder:text-brand-text-muted focus:ring-1 focus:ring-brand-primary focus:border-brand-primary outline-none transition-all';
 
 export function FilterPanel({
   isOpen,
@@ -24,212 +25,411 @@ export function FilterPanel({
   filters,
   onFilterChange,
   onClearAll,
+  brands = [],
+  categories = [],
+  suppliers = [],
 }: FilterPanelProps) {
-  const [expanded, setExpanded] = useState<Set<string>>(
-    new Set(['search', 'brand', 'category', 'supplier'])
-  );
+  const selectedBrands = Array.isArray(filters.brand)
+    ? filters.brand
+    : filters.brand
+      ? [filters.brand]
+      : [];
 
-  const toggle = (section: string) => {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(section)) next.delete(section);
-      else next.add(section);
-      return next;
-    });
-  };
+  const selectedStatus = Array.isArray(filters.status)
+    ? filters.status
+    : filters.status
+      ? [filters.status]
+      : [];
 
-  const activeCount = Object.values(filters).filter(
-    (v) => v !== undefined && v !== '' && v !== false
-  ).length;
+  const activeCount = Object.entries(filters).filter(([k, v]) => {
+    if (k === 'brand') return selectedBrands.length > 0;
+    if (k === 'status') return selectedStatus.length > 0;
+    return v !== undefined && v !== '' && v !== false;
+  }).length;
 
   if (!isOpen) {
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={onToggle}
-        className="fixed right-4 top-20 z-10"
-      >
-        <Filter className="w-4 h-4 mr-2" />
-        Filtros
-        {activeCount > 0 && (
-          <span className="ml-2 px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
-            {activeCount}
-          </span>
-        )}
-      </Button>
+      <div className="flex flex-col items-center py-4 px-1.5 border-l border-brand-border bg-slate-50 shrink-0 gap-3">
+        <button
+          onClick={onToggle}
+          className="w-8 h-8 rounded-md flex items-center justify-center text-brand-text-muted hover:bg-white hover:text-brand-primary hover:shadow-sm transition-all relative"
+          title="Abrir filtros"
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          {activeCount > 0 && (
+            <span className="absolute -top-1 -right-1 w-4 h-4 bg-brand-primary text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+              {activeCount}
+            </span>
+          )}
+        </button>
+      </div>
     );
   }
 
+  const handleBrandToggle = (brand: string) => {
+    const next = selectedBrands.includes(brand)
+      ? selectedBrands.filter((b) => b !== brand)
+      : [...selectedBrands, brand];
+    onFilterChange({ brand: next.length > 0 ? next : undefined });
+  };
+
   return (
-    <>
-      <div className="w-64" />
-      <aside className="w-64 border-l border-border bg-card flex flex-col h-full fixed right-0 top-0">
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4" />
-            <h3 className="font-semibold text-sm">Filtros</h3>
-            {activeCount > 0 && (
-              <span className="px-1.5 py-0.5 bg-primary text-primary-foreground text-xs rounded-full">
-                {activeCount}
-              </span>
-            )}
-          </div>
-          <Button variant="ghost" size="icon" onClick={onToggle} className="h-8 w-8">
-            <X className="w-4 h-4" />
-          </Button>
-        </div>
-
-        {activeCount > 0 && (
-          <div className="px-4 py-2 border-b border-border">
-            <Button
-              variant="ghost"
-              size="sm"
+    <aside className="w-80 border-l border-brand-border glass-sidebar flex flex-col z-10 shrink-0">
+      {/* Header */}
+      <div className="px-4 py-3 border-b border-brand-border/60 flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-brand-navy">Filtros</h2>
+        <div className="flex items-center gap-2">
+          {activeCount > 0 && (
+            <button
               onClick={onClearAll}
-              className="w-full text-destructive hover:text-destructive"
+              className="text-xs font-medium text-brand-primary hover:underline transition-colors"
             >
-              Limpiar todos los filtros
-            </Button>
-          </div>
-        )}
+              Limpiar todo
+            </button>
+          )}
+          <button
+            onClick={onToggle}
+            className="w-6 h-6 rounded-md flex items-center justify-center text-brand-text-muted hover:bg-brand-sky hover:text-brand-primary transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-1">
-          <FilterSection title="Búsqueda" id="search" expanded={expanded} onToggle={toggle}>
-            <Input
+      {/* Body */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-thin">
+        {/* Búsqueda rápida */}
+        <div className="space-y-3 border-b border-brand-border/60 pb-4">
+          <label className="text-[10px] font-bold text-brand-text-main uppercase tracking-wider">Búsqueda rápida</label>
+          <div className="relative">
+            <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-4 w-4 text-brand-text-muted" />
+            </span>
+            <input
+              type="text"
               placeholder="Nombre, SKU o EAN..."
               value={filters.search ?? ''}
               onChange={(e) => onFilterChange({ search: e.target.value || undefined })}
-              className="h-8 text-sm"
+              className={cn(inputClass, 'pl-10')}
             />
-          </FilterSection>
+          </div>
+        </div>
 
-          <FilterSection title="Marca" id="brand" expanded={expanded} onToggle={toggle}>
-            <Input
-              placeholder="samsung"
-              value={filters.brand ?? ''}
-              onChange={(e) => onFilterChange({ brand: e.target.value || undefined })}
-              className="h-8 text-sm"
-            />
-          </FilterSection>
+        {/* Marcas: colapsable + buscador + multi-select */}
+        {brands.length > 0 && (
+          <CollapsibleMultiSelect
+            title="Marca"
+            options={brands}
+            selected={selectedBrands}
+            onToggle={handleBrandToggle}
+          />
+        )}
 
-          <FilterSection title="Categoría" id="category" expanded={expanded} onToggle={toggle}>
-            <Input
-              placeholder="laptops"
-              value={filters.category ?? ''}
-              onChange={(e) => onFilterChange({ category: e.target.value || undefined })}
-              className="h-8 text-sm"
-            />
-          </FilterSection>
 
-          <FilterSection title="Proveedor" id="supplier" expanded={expanded} onToggle={toggle}>
-            <Input
-              placeholder="lamee"
-              value={filters.supplier ?? ''}
-              onChange={(e) => onFilterChange({ supplier: e.target.value || undefined })}
-              className="h-8 text-sm"
-            />
-          </FilterSection>
+        {/* Categorías como pills simples */}
+        {categories.length > 0 && (
+          <PillSection
+            title="Categoría"
+            options={categories}
+            selected={typeof filters.category === 'string' ? filters.category : undefined}
+            onSelect={(v) => onFilterChange({ category: v })}
+          />
+        )}
 
-          <FilterSection title="SKU" id="sku" expanded={expanded} onToggle={toggle}>
-            <Input
-              placeholder="SM-S928"
-              value={filters.sku ?? ''}
-              onChange={(e) => onFilterChange({ sku: e.target.value || undefined })}
-              className="h-8 text-sm"
-            />
-          </FilterSection>
+        {/* Proveedores como pills simples */}
+        {suppliers.length > 0 && (
+          <PillSection
+            title="Proveedor"
+            options={suppliers}
+            selected={typeof filters.supplier === 'string' ? filters.supplier : undefined}
+            onSelect={(v) => onFilterChange({ supplier: v })}
+          />
+        )}
 
-          <FilterSection title="EAN" id="ean" expanded={expanded} onToggle={toggle}>
-            <Input
-              placeholder="8806095373287"
-              value={filters.ean ?? ''}
-              onChange={(e) => onFilterChange({ ean: e.target.value || undefined })}
-              className="h-8 text-sm"
-            />
-          </FilterSection>
+        {/* Disponibilidad */}
+        <AvailabilitySection filters={filters} onFilterChange={onFilterChange} />
 
-          <FilterSection title="Estado" id="status" expanded={expanded} onToggle={toggle}>
-            <Select
-              value={filters.status ?? 'all'}
-              onValueChange={(v) =>
-                onFilterChange({ status: v === 'all' ? undefined : (v as FilterState['status']) })
-              }
-            >
-              <SelectTrigger className="h-8 text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="active">Activo</SelectItem>
-                <SelectItem value="inactive">Inactivo</SelectItem>
-                <SelectItem value="draft">Borrador</SelectItem>
-              </SelectContent>
-            </Select>
-          </FilterSection>
-
-          <FilterSection title="Precio coste" id="price" expanded={expanded} onToggle={toggle}>
-            <div className="flex gap-2">
-              <Input
+        {/* Rango de precio */}
+        <div className="space-y-3 border-b border-brand-border/60 pb-4">
+          <label className="text-[10px] font-bold text-brand-text-main uppercase tracking-wider">Rango de precio</label>
+          <div className="flex items-center gap-3">
+            <div className="flex-1 relative">
+              <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-brand-text-muted text-sm">€</span>
+              <input
                 type="number"
-                placeholder="Mín."
+                placeholder="Mín"
                 value={filters.min_price ?? ''}
                 onChange={(e) =>
                   onFilterChange({ min_price: e.target.value ? Number(e.target.value) : undefined })
                 }
-                className="h-8 text-sm"
+                className="w-full pl-6 pr-2 py-2 bg-white border border-brand-border rounded-lg text-sm focus:ring-1 focus:ring-brand-primary focus:border-brand-primary outline-none"
               />
-              <Input
+            </div>
+            <span className="text-brand-text-muted">–</span>
+            <div className="flex-1 relative">
+              <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-brand-text-muted text-sm">€</span>
+              <input
                 type="number"
-                placeholder="Máx."
+                placeholder="Máx"
                 value={filters.max_price ?? ''}
                 onChange={(e) =>
                   onFilterChange({ max_price: e.target.value ? Number(e.target.value) : undefined })
                 }
-                className="h-8 text-sm"
+                className="w-full pl-6 pr-2 py-2 bg-white border border-brand-border rounded-lg text-sm focus:ring-1 focus:ring-brand-primary focus:border-brand-primary outline-none"
               />
             </div>
-          </FilterSection>
-
-          <div className="flex items-center gap-2 px-1 pt-3">
-            <Checkbox
-              id="in_stock"
-              checked={filters.in_stock === true}
-              onCheckedChange={(checked) =>
-                onFilterChange({ in_stock: checked === true ? true : undefined })
-              }
-            />
-            <Label htmlFor="in_stock" className="text-sm cursor-pointer">Solo con stock</Label>
           </div>
         </div>
-      </aside>
-    </>
+
+        {/* Identificadores */}
+        <div className="space-y-3">
+          <label className="text-[10px] font-bold text-brand-text-main uppercase tracking-wider">Identificadores</label>
+          <div className="space-y-2">
+            <input
+              type="text"
+              placeholder="SKU exacto"
+              value={filters.sku ?? ''}
+              onChange={(e) => onFilterChange({ sku: e.target.value || undefined })}
+              className={inputClass}
+            />
+            <input
+              type="text"
+              placeholder="EAN exacto"
+              value={filters.ean ?? ''}
+              onChange={(e) => onFilterChange({ ean: e.target.value || undefined })}
+              className={inputClass}
+            />
+          </div>
+        </div>
+      </div>
+    </aside>
   );
 }
 
-interface FilterSectionProps {
-  id: string;
+/* ── CollapsibleMultiSelect ─────────────────────────────── */
+
+interface CollapsibleMultiSelectProps {
   title: string;
-  expanded: Set<string>;
-  onToggle: (id: string) => void;
-  children: React.ReactNode;
+  options: string[];
+  selected: string[];
+  onToggle: (value: string) => void;
 }
 
-function FilterSection({ id, title, expanded, onToggle, children }: FilterSectionProps) {
-  const isExpanded = expanded.has(id);
+function CollapsibleMultiSelect({
+  title,
+  options,
+  selected,
+  onToggle,
+}: CollapsibleMultiSelectProps) {
+  const [open, setOpen] = useState(true);
+  const [search, setSearch] = useState('');
+
+  const filtered = options.filter((o) =>
+    o.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
-    <div>
+    <div className="space-y-2 border-b border-brand-border/60 pb-4">
+      {/* Header colapsable */}
       <button
-        onClick={() => onToggle(id)}
-        className="flex items-center justify-between w-full py-2 text-sm font-medium hover:text-foreground text-foreground/80"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between group"
       >
-        <div className="flex items-center gap-2">
-          <ChevronRight
-            className={cn('w-4 h-4 transition-transform', isExpanded && 'rotate-90')}
-          />
+        <span className="text-[10px] font-bold text-brand-text-main uppercase tracking-wider">
           {title}
-        </div>
+          {selected.length > 0 && (
+            <span className="ml-2 px-1.5 py-0.5 bg-brand-primary text-white text-[9px] font-bold rounded-full">
+              {selected.length}
+            </span>
+          )}
+        </span>
+        {open
+          ? <ChevronDown className="w-3.5 h-3.5 text-brand-text-muted group-hover:text-brand-primary transition-colors" />
+          : <ChevronRight className="w-3.5 h-3.5 text-brand-text-muted group-hover:text-brand-primary transition-colors" />
+        }
       </button>
-      {isExpanded && <div className="pb-3">{children}</div>}
+
+      {/* Contenido colapsable */}
+      {open && (
+        <div className="space-y-2">
+          {/* Buscador interno */}
+          <div className="relative">
+            <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
+              <Search className="w-3.5 h-3.5 text-brand-text-muted" />
+            </span>
+            <input
+              type="text"
+              placeholder={`Buscar ${title.toLowerCase()}...`}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-8 pr-3 py-1.5 bg-white border border-brand-border rounded-lg text-xs text-brand-text-main placeholder:text-brand-text-muted focus:ring-1 focus:ring-brand-primary focus:border-brand-primary outline-none"
+            />
+            {search && (
+              <button
+                onClick={() => setSearch('')}
+                className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-brand-text-muted hover:text-brand-text-main"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+
+          {/* Pills scrollables: seleccionadas primero */}
+          <div className="max-h-44 overflow-y-auto scrollbar-thin">
+            {filtered.length === 0 && selected.filter((s) => s.toLowerCase().includes(search.toLowerCase())).length === 0 && (
+              <p className="text-xs text-brand-text-muted py-2 text-center">Sin resultados</p>
+            )}
+            <div className="flex flex-wrap gap-2 py-1">
+              {/* Seleccionadas al principio */}
+              {selected
+                .filter((s) => s.toLowerCase().includes(search.toLowerCase()))
+                .map((opt) => (
+                  <button
+                    key={opt}
+                    onClick={() => onToggle(opt)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-primary text-white text-xs font-semibold rounded-full shadow-sm hover:bg-brand-primary/80 transition-colors"
+                  >
+                    {opt}
+                    <X className="w-3 h-3" />
+                  </button>
+                ))}
+              {/* No seleccionadas */}
+              {filtered
+                .filter((opt) => !selected.includes(opt))
+                .map((opt) => (
+                  <button
+                    key={opt}
+                    onClick={() => onToggle(opt)}
+                    className="px-3 py-1.5 bg-white border border-brand-border text-brand-text-main text-xs font-medium rounded-full hover:border-brand-primary hover:text-brand-primary transition-colors"
+                  >
+                    {opt}
+                  </button>
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── AvailabilitySection ────────────────────────────────── */
+
+const ALL_AVAIL_OPTIONS = [
+  { value: 'active',   label: 'Solo activos' },
+  { value: 'inactive', label: 'Solo inactivos' },
+  { value: 'draft',    label: 'Borradores' },
+  { value: 'in_stock', label: 'Con stock' },
+];
+
+interface AvailabilitySectionProps {
+  filters: FilterState;
+  onFilterChange: (updates: Partial<FilterState>) => void;
+}
+
+function AvailabilitySection({ filters, onFilterChange }: AvailabilitySectionProps) {
+  const [open, setOpen] = useState(true);
+
+  const isSelected = (value: string) => {
+    if (value === 'in_stock') return filters.in_stock === true;
+    return filters.status === value;
+  };
+
+  const handleToggle = (value: string) => {
+    if (value === 'in_stock') {
+      onFilterChange({ in_stock: filters.in_stock ? undefined : true });
+    } else {
+      onFilterChange({ status: filters.status === value ? undefined : (value as FilterState['status']) });
+    }
+  };
+
+  const selectedOptions = ALL_AVAIL_OPTIONS.filter((o) => isSelected(o.value));
+  const unselectedOptions = ALL_AVAIL_OPTIONS.filter((o) => !isSelected(o.value));
+  const selectedCount = selectedOptions.length;
+
+  return (
+    <div className="space-y-2 border-b border-brand-border/60 pb-4">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between group"
+      >
+        <span className="text-[10px] font-bold text-brand-text-main uppercase tracking-wider">
+          Disponibilidad
+          {selectedCount > 0 && (
+            <span className="ml-2 px-1.5 py-0.5 bg-brand-primary text-white text-[9px] font-bold rounded-full">
+              {selectedCount}
+            </span>
+          )}
+        </span>
+        {open
+          ? <ChevronDown className="w-3.5 h-3.5 text-brand-text-muted group-hover:text-brand-primary transition-colors" />
+          : <ChevronRight className="w-3.5 h-3.5 text-brand-text-muted group-hover:text-brand-primary transition-colors" />
+        }
+      </button>
+
+      {open && (
+        <div className="flex flex-wrap gap-2 py-1">
+          {/* Seleccionadas al principio */}
+          {selectedOptions.map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => handleToggle(opt.value)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-primary text-white text-xs font-semibold rounded-full shadow-sm hover:bg-brand-primary/80 transition-colors"
+            >
+              {opt.label}
+              <X className="w-3 h-3" />
+            </button>
+          ))}
+          {/* No seleccionadas */}
+          {unselectedOptions.map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => handleToggle(opt.value)}
+              className="px-3 py-1.5 bg-white border border-brand-border text-brand-text-main text-xs font-medium rounded-full hover:border-brand-primary hover:text-brand-primary transition-colors"
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── PillSection (categoría / proveedor) ────────────────── */
+
+interface PillSectionProps {
+  title: string;
+  options: string[];
+  selected: string | undefined;
+  onSelect: (v: string | undefined) => void;
+}
+
+function PillSection({ title, options, selected, onSelect }: PillSectionProps) {
+  return (
+    <div className="space-y-3">
+      <label className="text-[10px] font-bold text-brand-text-main uppercase tracking-wider">{title}</label>
+      <div className="flex flex-wrap gap-2">
+        {selected && (
+          <span className="px-3 py-1.5 bg-brand-primary text-white text-xs font-semibold rounded-full flex items-center gap-1 shadow-sm">
+            {selected}
+            <button onClick={() => onSelect(undefined)} className="ml-0.5 hover:opacity-70 transition-opacity">
+              <X className="w-3 h-3" />
+            </button>
+          </span>
+        )}
+        {options
+          .filter((opt) => opt !== selected)
+          .map((opt) => (
+            <button
+              key={opt}
+              onClick={() => onSelect(opt)}
+              className="px-3 py-1.5 bg-white border border-brand-border text-brand-text-main text-xs font-medium rounded-full hover:border-brand-primary hover:text-brand-primary transition-colors"
+            >
+              {opt}
+            </button>
+          ))}
+      </div>
     </div>
   );
 }

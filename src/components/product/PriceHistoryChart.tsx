@@ -3,8 +3,8 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Referenc
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TrendingUp, TrendingDown, Loader2 } from 'lucide-react';
-import { usePriceHistory } from '@/hooks/useProducts';
-import type { Product } from '@/types/product';
+import { usePriceHistory } from '@/hooks/api/useProducts';
+import type { Product } from '@/types/products/product';
 
 interface PriceHistoryChartProps {
   product: Product;

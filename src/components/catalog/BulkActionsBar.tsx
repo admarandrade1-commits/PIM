@@ -1,60 +1,38 @@
-import { Edit2, Download, Trash2, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Edit2, X } from 'lucide-react';
 
 interface BulkActionsBarProps {
   selectedCount: number;
   onEdit: () => void;
-  onExport: () => void;
-  onDelete: () => void;
   onClear: () => void;
 }
 
 export function BulkActionsBar({
   selectedCount,
   onEdit,
-  onExport,
-  onDelete,
   onClear,
 }: BulkActionsBarProps) {
   if (selectedCount === 0) return null;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-      <div className="flex items-center gap-4 px-6 py-3 bg-card border border-border rounded-lg shadow-lg">
-        <div className="flex items-center gap-2">
-          <span className="px-2 py-1 bg-primary text-primary-foreground text-sm font-medium rounded">
-            {selectedCount}
-          </span>
-          <span className="text-sm text-muted-foreground">seleccionados</span>
-        </div>
-
-        <div className="w-px h-6 bg-border" />
-
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={onEdit}>
-            <Edit2 className="w-4 h-4 mr-2" />
-            Editar
-          </Button>
-          <Button variant="ghost" size="sm" onClick={onExport}>
-            <Download className="w-4 h-4 mr-2" />
-            Exportar
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onDelete}
-            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-          >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Eliminar
-          </Button>
-        </div>
-
-        <div className="w-px h-6 bg-border" />
-
-        <Button variant="ghost" size="icon" onClick={onClear} className="h-8 w-8">
-          <X className="w-4 h-4" />
-        </Button>
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white pl-4 pr-1 py-1 rounded-full shadow-2xl flex items-center gap-4 z-40 border border-slate-700">
+      <div className="flex items-center gap-3 text-xs font-medium whitespace-nowrap">
+        <span>
+          Seleccionados: <span className="text-blue-300">{selectedCount} productos</span>
+        </span>
+      </div>
+      <div className="flex gap-1">
+        <button
+          onClick={onClear}
+          className="px-3 py-1.5 hover:bg-slate-700 rounded-full text-xs font-semibold transition-colors"
+        >
+          Deseleccionar
+        </button>
+        <button
+          onClick={onEdit}
+          className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-full text-xs font-bold transition-colors shadow-sm"
+        >
+          Edición masiva
+        </button>
       </div>
     </div>
   );

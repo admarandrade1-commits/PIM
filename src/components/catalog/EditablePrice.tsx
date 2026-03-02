@@ -48,7 +48,7 @@ export function EditablePrice({ value, onChange, className }: EditablePriceProps
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         className={cn(
-          'w-full bg-transparent font-data text-sm px-1 py-0.5 border border-primary rounded-sm focus:outline-none focus:ring-1 focus:ring-primary',
+          'w-20 bg-white text-sm px-1 py-0.5 border border-blue-500 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500 tabular-nums',
           className
         )}
       />
@@ -59,7 +59,7 @@ export function EditablePrice({ value, onChange, className }: EditablePriceProps
     <button
       onClick={() => setIsEditing(true)}
       className={cn(
-        'w-full text-left font-data text-sm px-1 py-0.5 border border-transparent hover:border-border rounded-sm transition-colors cursor-text',
+        'text-sm px-1 py-0.5 border border-transparent hover:border-slate-300 rounded-sm transition-colors cursor-text tabular-nums',
         className
       )}
     >

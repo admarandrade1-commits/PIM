@@ -1,7 +1,7 @@
 import { Package, Barcode, Tag } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import type { Product } from '@/types/product';
+import type { Product } from '@/types/products/product';
 
 interface ProductIdentityProps {
   product: Product;

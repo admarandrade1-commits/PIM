@@ -1,60 +1,50 @@
 import { useState } from 'react';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus, Download, Clock } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ProductTable } from '@/components/catalog/ProductTable';
 import { FilterPanel } from '@/components/catalog/FilterPanel';
-import { ExportDialog } from '@/components/catalog/ExportDialog';
-import { CursorPagination } from '@/components/catalog/CursorPagination';
-import { Button } from '@/components/ui/button';
-import { useProducts, useUpdateProduct } from '@/hooks/useProducts';
+import { BulkActionsBar } from '@/components/catalog/BulkActionsBar';
+import { PagePagination } from '@/components/catalog/PagePagination';
+import { useProducts } from '@/hooks/api/useProducts';
 import type { FilterState } from '@/components/catalog/FilterPanel';
-import type { Product } from '@/types/product';
+import type { Product } from '@/types/products/product';
 import { toast } from 'sonner';
+import { useGetBrands } from '@/hooks/api/useBrands';
 
 const EMPTY_FILTERS: FilterState = {};
 
 export default function CatalogPage() {
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
   const [isFilterOpen, setIsFilterOpen] = useState(true);
-  const [cursorStack, setCursorStack] = useState<(number | undefined)[]>([undefined]);
-  const [pageIndex, setPageIndex] = useState(0);
+  const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-  const currentCursor = cursorStack[pageIndex];
-  const { data, isLoading, isFetching, error } = useProducts({
-    ...filters,
-    ...(currentCursor !== undefined ? { after_id: currentCursor } : {}),
-  });
+  const { data, isLoading, isFetching, error } = useProducts({ ...filters, page });
   const products = data?.data ?? [];
 
-  const updateMutation = useUpdateProduct();
+  const { data: brandsData } = useGetBrands();
+
+  // const updateMutation = useUpdateProduct();
+
+  // const { data: categoriesData } = useCategories();
+  // const { data: suppliersData } = useSuppliers();
+
+  const brands = brandsData?.map((b) => b.name) ?? [];
+  // const categories = categoriesData?.map((c) => c.name) ?? [];
+  // const suppliers = suppliersData?.map((s) => s.name) ?? [];
 
   const handleFilterChange = (updates: Partial<FilterState>) => {
     setFilters((prev) => ({ ...prev, ...updates }));
-    setCursorStack([undefined]);
-    setPageIndex(0);
+    setPage(1);
   };
 
   const handleClearFilters = () => {
     setFilters(EMPTY_FILTERS);
-    setCursorStack([undefined]);
-    setPageIndex(0);
+    setPage(1);
   };
 
-  const handleNextPage = () => {
-    if (data?.has_more && data?.next_cursor != null) {
-      const nextCursor = data.next_cursor;
-      setCursorStack((prev) => {
-        const updated = [...prev];
-        updated[pageIndex + 1] = nextCursor;
-        return updated;
-      });
-      setPageIndex((i) => i + 1);
-    }
-  };
-
-  const handlePrevPage = () => {
-    if (pageIndex > 0) setPageIndex((i) => i - 1);
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
   };
 
   const handleProductUpdate = (id: string, updates: Partial<Product>) => {
@@ -72,7 +62,7 @@ export default function CatalogPage() {
     return (
       <MainLayout>
         <div className="flex items-center justify-center h-full">
-          <p className="text-destructive">Error al cargar productos: {error.message}</p>
+          <p className="text-red-600">Error al cargar productos: {error.message}</p>
         </div>
       </MainLayout>
     );
@@ -80,60 +70,76 @@ export default function CatalogPage() {
 
   return (
     <MainLayout>
-      <div className="flex h-full">
-        <div className="flex-1 flex flex-col min-w-0">
-          {/* Header */}
-          <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-card/50">
-            <div>
-              <h1 className="text-xl font-semibold">Catálogo de Productos</h1>
-              <p className="text-sm text-muted-foreground mt-0.5">
-                {data?.total != null
-                  ? `${data.total.toLocaleString('es-ES')} productos en total`
-                  : <span className="inline-block w-24 h-3.5 rounded bg-muted animate-pulse" />}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <ExportDialog />
-              <Button size="sm">
-                <Plus className="w-4 h-4 mr-2" />
-                Nuevo Producto
-              </Button>
-            </div>
-          </header>
-
-          {/* Tabla — padding inferior para que la barra flotante no tape contenido */}
-          <div className="flex-1 overflow-auto pb-20">
-            {isLoading ? (
-              <div className="flex items-center justify-center h-full">
-                <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-              </div>
-            ) : (
-              <ProductTable
-                products={products}
-                selectedIds={selectedIds}
-                onSelectionChange={setSelectedIds}
-                onProductUpdate={handleProductUpdate}
-              />
-            )}
+      {/* TopBar */}
+      <header className="h-16 border-b border-brand-border flex items-center justify-between px-8 bg-white/80 backdrop-blur-md sticky top-0 z-20 shrink-0">
+        <div className="flex items-center gap-4">
+          <h1 className="text-xl font-bold text-brand-navy">Catálogo Maestro</h1>
+          {data?.total != null && (
+            <span className="px-2 py-0.5 bg-brand-sky text-brand-primary text-xs font-semibold rounded-full border border-blue-200">
+              {data.total.toLocaleString('es-ES')} productos
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-6">
+          <div className="flex items-center text-xs text-brand-text-muted gap-1.5">
+            <Clock className="w-3.5 h-3.5" />
+            <span>Sincronizado hace 2 min</span>
           </div>
+          <button
+            onClick={() => toast.info('Exportar (próximamente)')}
+            className="px-4 py-2 rounded-lg text-sm font-semibold border border-brand-border text-brand-text-muted hover:bg-brand-sky hover:text-brand-primary transition-all flex items-center gap-2"
+          >
+            <Download className="w-4 h-4" />
+            Exportar
+          </button>
+          <button className="bg-brand-primary hover:bg-brand-navy text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition-all shadow-md shadow-blue-200">
+            <Plus className="w-4 h-4" />
+            Nuevo Producto
+          </button>
+        </div>
+      </header>
+
+      {/* Content area */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Table + pagination section */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* Table scroll area */}
+          <div className="flex-1 overflow-y-auto relative">
+            <ProductTable
+              products={products}
+              selectedIds={selectedIds}
+              onSelectionChange={setSelectedIds}
+              onProductUpdate={handleProductUpdate}
+            />
+          </div>
+
+          {/* Pagination footer */}
+          <PagePagination
+            page={page}
+            totalPages={data?.total_pages ?? 1}
+            isFetching={isFetching}
+            onPageChange={handlePageChange}
+          />
         </div>
 
-        {/* Panel lateral de filtros */}
+        {/* Filter panel */}
         <FilterPanel
           isOpen={isFilterOpen}
           onToggle={() => setIsFilterOpen((v) => !v)}
           filters={filters}
           onFilterChange={handleFilterChange}
           onClearAll={handleClearFilters}
+          brands={brands}
+          categories={[]}
+          suppliers={[]}
         />
       </div>
 
-      <CursorPagination
-        page={pageIndex}
-        hasMore={data?.has_more ?? false}
-        isFetching={isFetching}
-        onPrev={handlePrevPage}
-        onNext={handleNextPage}
+      {/* Bulk actions bar */}
+      <BulkActionsBar
+        selectedCount={selectedIds.size}
+        onEdit={() => toast.info('Edición masiva (próximamente)')}
+        onClear={() => setSelectedIds(new Set())}
       />
     </MainLayout>
   );

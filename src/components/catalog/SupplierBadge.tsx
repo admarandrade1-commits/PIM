@@ -6,17 +6,17 @@ interface SupplierBadgeProps {
 }
 
 const supplierStyles: Record<string, string> = {
-  Ingram: 'bg-supplier-ingram/20 text-supplier-ingram border-supplier-ingram/30',
-  TechData: 'bg-supplier-techdata/20 text-supplier-techdata border-supplier-techdata/30',
-  VIP: 'bg-supplier-vip/20 text-supplier-vip border-supplier-vip/30',
+  Ingram: 'bg-blue-50 text-blue-700 border-blue-100',
+  TechData: 'bg-purple-50 text-purple-700 border-purple-100',
+  VIP: 'bg-emerald-50 text-emerald-700 border-emerald-100',
 };
 
 export function SupplierBadge({ supplier, className }: SupplierBadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border',
-        supplierStyles[supplier],
+        'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border',
+        supplierStyles[supplier] ?? 'bg-slate-50 text-slate-600 border-slate-200',
         className
       )}
     >

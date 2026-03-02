@@ -1,23 +1,31 @@
-import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { useLocation, NavLink } from 'react-router-dom';
 import {
   LayoutGrid,
   Upload,
   Settings,
-  ChevronLeft,
-  ChevronRight,
   Database,
-  Brain,
-  Sparkles,
-  Radio,
   Ghost,
   Layers,
   GitMerge,
-  ShieldCheck,
+  LogOut,
+  ChevronsLeft,
+  ChevronsRight,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarSeparator,
+  useSidebar,
+} from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 interface NavItem {
   title: string;
@@ -25,142 +33,158 @@ interface NavItem {
   icon: React.ElementType;
 }
 
-interface NavSection {
-  label?: string;
-  items: NavItem[];
-}
-
-const navSections: NavSection[] = [
-  {
-    items: [
-      { title: 'Catálogo', url: '/', icon: LayoutGrid },
-    ],
-  },
-  {
-    label: 'Inteligencia',
-    items: [
-      { title: 'Productos Zombi', url: '/inteligencia/zombis', icon: Ghost },
-    ],
-  },
-  {
-    label: 'Contenidos',
-    items: [
-      { title: 'Normalización', url: '/contenidos/normalizacion', icon: GitMerge },
-      { title: 'Bundles', url: '/contenidos/bundles', icon: Layers },
-    ],
-  },
-  {
-    label: 'Canales',
-    items: [
-      { title: 'Reglas de Bloqueo', url: '/canales/reglas', icon: ShieldCheck },
-    ],
-  },
-  {
-    items: [
-      { title: 'Importador', url: '/importador', icon: Upload },
-      { title: 'Configuración', url: '/configuracion', icon: Settings },
-    ],
-  },
+const mainNav: NavItem[] = [
+  { title: 'Productos Zombi', url: '/inteligencia/zombis',     icon: Ghost      },
+  { title: 'Normalización',   url: '/contenidos/normalizacion', icon: GitMerge   },
+  { title: 'Bundles',         url: '/contenidos/bundles',      icon: Layers     },
 ];
 
-export function AppSidebar() {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+const bottomNav: NavItem[] = [
+  { title: 'Importador',    url: '/importador',   icon: Upload   },
+  { title: 'Configuración', url: '/configuracion', icon: Settings },
+];
+
+function NavItemLink({ item }: { item: NavItem }) {
   const location = useLocation();
+  const { state } = useSidebar();
+  const collapsed = state === 'collapsed';
+
+  const active =
+    location.pathname === item.url ||
+    (item.url !== '/' && location.pathname.startsWith(item.url));
+
+  const button = (
+    <SidebarMenuButton
+      asChild
+      className={cn(
+        active
+          ? 'bg-brand-primary text-white hover:bg-brand-primary hover:text-white shadow-md shadow-blue-100'
+          : 'text-brand-text-main hover:bg-brand-sky hover:text-brand-primary'
+      )}
+    >
+      <NavLink to={item.url}>
+        <item.icon className="w-4 h-4 shrink-0" />
+        <span className="text-sm">{item.title}</span>
+      </NavLink>
+    </SidebarMenuButton>
+  );
+
+  if (collapsed) {
+    return (
+      <SidebarMenuItem>
+        <Tooltip delayDuration={0}>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent side="right" className="bg-brand-navy text-white text-xs px-2 py-1 rounded border-0">
+            {item.title}
+          </TooltipContent>
+        </Tooltip>
+      </SidebarMenuItem>
+    );
+  }
+
+  return <SidebarMenuItem>{button}</SidebarMenuItem>;
+}
+
+function CollapseButton() {
+  const { state, toggleSidebar } = useSidebar();
+  const collapsed = state === 'collapsed';
 
   return (
-    <>
-      <div className={cn('transition-all duration-300', isCollapsed ? 'w-16' : 'w-56')}/>
-      <aside
-        className={cn(
-          'flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300 fixed',
-          isCollapsed ? 'w-16' : 'w-56'
-        )}
-      >
-        {/* Logo */}
-        <div className={cn(
-          'flex items-center h-14 px-4 border-b border-sidebar-border',
-          isCollapsed ? 'justify-center' : 'gap-3'
-        )}>
-          <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary">
-            <Database className="w-4 h-4 text-primary-foreground" />
+    <button
+      onClick={toggleSidebar}
+      className={cn(
+        'rounded-xl hover:bg-brand-sky flex items-center gap-3 text-brand-text-muted hover:text-brand-primary transition-colors',
+        collapsed ? 'w-10 h-10 justify-center mx-auto' : 'w-full px-3 py-2'
+      )}
+    >
+      {collapsed
+        ? <ChevronsRight className="w-4 h-4 shrink-0" />
+        : <><ChevronsLeft className="w-4 h-4 shrink-0" /><span className="text-sm font-medium">Colapsar</span></>
+      }
+    </button>
+  );
+}
+
+function UserSection() {
+  const { state } = useSidebar();
+  const collapsed = state === 'collapsed';
+
+  if (collapsed) {
+    return (
+      <button className="w-10 h-10 rounded-xl hover:bg-brand-sky flex items-center justify-center text-brand-text-muted hover:text-brand-primary transition-colors mx-auto">
+        <LogOut className="w-4 h-4" />
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-3 px-2 py-1">
+      <div className="w-9 h-9 rounded-full bg-brand-primary flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm">
+        A
+      </div>
+      <div className="overflow-hidden flex-1">
+        <p className="text-sm font-semibold text-brand-navy truncate">Admin</p>
+        <p className="text-xs text-brand-text-main truncate">Manager</p>
+      </div>
+      <button className="text-brand-text-muted hover:text-brand-primary transition-colors shrink-0">
+        <LogOut className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
+
+export function AppSidebar() {
+  const { state } = useSidebar();
+  const collapsed = state === 'collapsed';
+
+  return (
+    <Sidebar collapsible="icon" className="glass-sidebar border-r-0">
+      <SidebarHeader className={cn('py-4', collapsed ? 'items-center' : '')}>
+        <div className={cn('flex items-center shrink-0', collapsed ? 'justify-center' : 'gap-3 px-2')}>
+          <div className="w-10 h-10 bg-brand-primary rounded-lg flex items-center justify-center text-white shadow-lg shadow-blue-200 shrink-0">
+            <Database className="w-5 h-5" />
           </div>
-          {!isCollapsed && (
-            <span className="font-semibold text-sidebar-foreground">PIM Pro</span>
+          {!collapsed && (
+            <span className="text-lg font-bold tracking-tight text-brand-navy whitespace-nowrap">PIM Pro</span>
           )}
         </div>
+      </SidebarHeader>
 
-        {/* Navigation */}
-        <nav className="flex-1 py-2 px-2 space-y-1 overflow-y-auto">
-          {navSections.map((section, sIdx) => (
-            <div key={sIdx}>
-              {section.label && !isCollapsed && (
-                <div className="px-3 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mt-2">
-                  {section.label}
-                </div>
-              )}
-              {section.label && isCollapsed && (
-                <div className="border-t border-sidebar-border my-2" />
-              )}
-              {section.items.map((item) => {
-                const isActive = location.pathname === item.url ||
-                  (item.url !== '/' && location.pathname.startsWith(item.url));
-                const Icon = item.icon;
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <NavItemLink item={{ title: 'Catálogo', url: '/catalog', icon: LayoutGrid }} />
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
 
-                const linkContent = (
-                  <NavLink
-                    key={item.url}
-                    to={item.url}
-                    className={cn(
-                      'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
-                      isActive
-                        ? 'bg-sidebar-accent text-sidebar-primary'
-                        : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
-                    )}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    {!isCollapsed && <span>{item.title}</span>}
-                  </NavLink>
-                );
+        <SidebarSeparator />
 
-                if (isCollapsed) {
-                  return (
-                    <Tooltip key={item.url} delayDuration={0}>
-                      <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
-                      <TooltipContent side="right" className="font-medium">
-                        {item.title}
-                      </TooltipContent>
-                    </Tooltip>
-                  );
-                }
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {mainNav.map((item) => <NavItemLink key={item.url} item={item} />)}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
 
-                return <div key={item.url}>{linkContent}</div>;
-              })}
-            </div>
-          ))}
-        </nav>
+        <SidebarSeparator />
 
-        {/* Collapse Toggle */}
-        <div className="p-2 border-t border-sidebar-border">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className={cn(
-              'w-full justify-center text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-              !isCollapsed && 'justify-start px-3'
-            )}
-          >
-            {isCollapsed ? (
-              <ChevronRight className="w-4 h-4" />
-            ) : (
-              <>
-                <ChevronLeft className="w-4 h-4 mr-2" />
-                <span>Colapsar</span>
-              </>
-            )}
-          </Button>
-        </div>
-      </aside>
-    </>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {bottomNav.map((item) => <NavItemLink key={item.url} item={item} />)}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="pb-4 gap-2">
+        <CollapseButton />
+        <SidebarSeparator />
+        <UserSection />
+      </SidebarFooter>
+    </Sidebar>
   );
 }

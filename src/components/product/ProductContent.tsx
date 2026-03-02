@@ -7,8 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import type { Product } from '@/types/product';
-import { useSetMediaCover } from '@/hooks/useProducts';
+import type { Product } from '@/types/products/product';
+import { useSetMediaCover } from '@/hooks/api/useProducts';
 
 interface ProductContentProps {
   product: Product;

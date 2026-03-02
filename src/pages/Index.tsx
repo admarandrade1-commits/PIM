@@ -1,8 +1,8 @@
-import CatalogPage from './CatalogPage';
+import { Navigate, redirect } from "react-router-dom";
 
 // Redirect Index to CatalogPage as main entry point
 const Index = () => {
-  return <CatalogPage />;
+   return <Navigate to="/catalog" replace />;
 };
 
 export default Index;

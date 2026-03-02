@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import type { Product } from '@/types/product';
+import type { Product } from '@/types/products/product';
 
 interface SupplierCompetitionProps {
   product: Product;
