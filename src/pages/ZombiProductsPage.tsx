@@ -1,10 +1,10 @@
 import { useState, useMemo } from 'react';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { MainLayout } from '@/shared/components/layout/MainLayout';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Button } from '@/shared/components/ui/button';
+import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Ghost, EyeOff, AlertTriangle, DollarSign, Package, Loader2 } from 'lucide-react';
-import { useProducts } from '@/hooks/api/useProducts';
+import { useProducts } from '@/shared/hooks/api/useProducts';
 import { toast } from 'sonner';
 
 export default function ZombiProductsPage() {

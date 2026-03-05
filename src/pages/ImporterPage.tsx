@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileUp, Upload } from 'lucide-react';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { ImporterStepper } from '@/components/importer/ImporterStepper';
-import { MappingCanvas } from '@/components/importer/MappingCanvas';
-import { DataPreviewTable } from '@/components/importer/DataPreviewTable';
-import { ValidationStep } from '@/components/importer/ValidationStep';
-import { Button } from '@/components/ui/button';
+import { MainLayout } from '@/shared/components/layout/MainLayout';
+import { ImporterStepper } from '@/shared/components/importer/ImporterStepper';
+import { MappingCanvas } from '@/shared/components/importer/MappingCanvas';
+import { DataPreviewTable } from '@/shared/components/importer/DataPreviewTable';
+import { ValidationStep } from '@/shared/components/importer/ValidationStep';
+import { Button } from '@/shared/components/ui/button';
 import { toast } from 'sonner';
 
 const steps = [

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { MainLayout } from '@/shared/components/layout/MainLayout';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Button } from '@/shared/components/ui/button';
+import { Badge } from '@/shared/components/ui/badge';
+import { Input } from '@/shared/components/ui/input';
 import { GitMerge, Check, X, Pencil, CheckCheck } from 'lucide-react';
 import { mockAttributeConflicts, type AttributeConflict } from '@/data/mockAttributeConflicts';
 import { toast } from 'sonner';

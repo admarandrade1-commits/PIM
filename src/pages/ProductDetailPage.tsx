@@ -1,18 +1,18 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { ProductHeader } from '@/components/product/ProductHeader';
-import { ProductIdentity } from '@/components/product/ProductIdentity';
-import { ProductContent } from '@/components/product/ProductContent';
-import { SupplierCompetition } from '@/components/product/SupplierCompetition';
-import { PriceHistoryChart } from '@/components/product/PriceHistoryChart';
-import { RealMarginCalculator } from '@/components/product/RealMarginCalculator';
-import { MultiWarehouseStock } from '@/components/product/MultiWarehouseStock';
-import { useProduct, useUpdateProduct, useUploadMedia } from '@/hooks/api/useProducts';
-import { Button } from '@/components/ui/button';
+import { MainLayout } from '@/shared/components/layout/MainLayout';
+import { ProductHeader } from '@/shared/components/product/ProductHeader';
+import { ProductIdentity } from '@/shared/components/product/ProductIdentity';
+import { ProductContent } from '@/shared/components/product/ProductContent';
+import { SupplierCompetition } from '@/shared/components/product/SupplierCompetition';
+import { PriceHistoryChart } from '@/shared/components/product/PriceHistoryChart';
+import { RealMarginCalculator } from '@/shared/components/product/RealMarginCalculator';
+import { MultiWarehouseStock } from '@/shared/components/product/MultiWarehouseStock';
+import { useProduct, useUpdateProduct, useUploadMedia } from '@/shared/hooks/api/useProducts';
+import { Button } from '@/shared/components/ui/button';
 import { ChevronLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import type { Product } from '@/types/products/product';
+import type { Product } from '@/shared/types/product';
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
