@@ -1,4 +1,4 @@
-import { useToast } from "@/hooks/ui/use-toast";
+import { useToast } from "@/shared/hooks/ui/use-toast";
 import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from "@/shared/components/ui/toast";
 
 export function Toaster() {
