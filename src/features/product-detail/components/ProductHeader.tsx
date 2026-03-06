@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Save, Send, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/badge';
-import type { Product } from '@/shared/types/product';
+import type { ProductData as Product } from '@/shared/types/product';
 
 interface ProductHeaderProps {
   product: Product;

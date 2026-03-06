@@ -31,13 +31,15 @@ export interface ProductData {
   media:                   Media[];
   variants:                Variant[];
 }
-export interface Descriptions {
-  es: Es;
-}
-
-export interface Es {
+export interface LangDescription {
   title:       string;
   description: string;
+}
+
+export interface Descriptions {
+  es:  LangDescription;
+  en?: LangDescription;
+  fr?: LangDescription;
 }
 
 export interface Media {
@@ -69,7 +71,7 @@ export enum StockLevel {
 export interface SupplierPricing {
   supplier:     string;
   cost:         number;
-  price:        number;
+  price:        number | null;
   stock:        number;
   deliveryDays: number | null;
   isWinner:     boolean;

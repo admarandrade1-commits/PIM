@@ -7,8 +7,8 @@ import { Textarea } from '@/shared/components/ui/textarea';
 import { Label } from '@/shared/components/ui/label';
 import { Button } from '@/shared/components/ui/button';
 import { toast } from 'sonner';
-import type { Product } from '@/shared/types/product';
-import { useSetMediaCover } from '@/shared/hooks/api/useProducts';
+import type { ProductData as Product } from '@/shared/types/product';
+// import { useSetMediaCover } from '@/features/product-detail/hooks/useSetMediaCover';  // TODO: Implementar
 
 interface ProductContentProps {
   product: Product;
@@ -43,7 +43,10 @@ export function ProductContent({
   const [isGenerating, setIsGenerating] = useState<Lang | 'all' | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { mutate: setMediaCover, isPending: isSettingCover, variables: coverVariables } = useSetMediaCover();
+  // TODO: Implementar useSetMediaCover en features/product-detail/hooks/
+  const setMediaCover = (_args: unknown, _callbacks?: unknown) => {};
+  const isSettingCover = false;
+  const coverVariables: undefined = undefined;
 
   const handleTitleChange = (lang: Lang, value: string) => {
     onDescriptionsChange({

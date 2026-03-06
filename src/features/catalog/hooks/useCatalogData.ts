@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useProducts } from '@/shared/hooks/api/useProducts'
+import { useProducts } from './useProducts'
 import { useGetBrands } from '@/shared/hooks/api/useBrands'
 import { useGetSuppliers } from '@/shared/hooks/api/useSuppliers'
 import { useGetCategories } from '@/shared/hooks/api/useCategory'

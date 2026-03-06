@@ -3,16 +3,18 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Referenc
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Badge } from '@/shared/components/ui/badge';
 import { TrendingUp, TrendingDown, Loader2 } from 'lucide-react';
-import { usePriceHistory } from '@/shared/hooks/api/useProducts';
-import type { Product } from '@/shared/types/product';
+import type { ProductData as Product } from '@/shared/types/product';
 
 interface PriceHistoryChartProps {
   product: Product;
 }
 
-export function PriceHistoryChart({ product }: PriceHistoryChartProps) {
-  const { data, isLoading, isError } = usePriceHistory(product.id);
-  const floorPrice = Math.round(product.costPrice * 1.05 * 100) / 100;
+export function PriceHistoryChart({ product: _product }: PriceHistoryChartProps) {
+  // TODO: Implementar usePriceHistory en features/product-detail/hooks/
+  const data: null = null;
+  const isLoading = false;
+  const isError = false;
+  const floorPrice = Math.round(_product.costPrice * 1.05 * 100) / 100;
 
   const trend = useMemo(() => {
     if (!data || data.length < 2) return null;

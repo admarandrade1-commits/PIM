@@ -37,3 +37,7 @@ export async function getProductsAction(params: ProductsParams = {}): Promise<Ge
   return data;
 }
 
+export async function getProductByIdAction(id: string) {
+  const { data } = await pimApi.get(`/products/${id}`);
+  return data;
+}

@@ -8,7 +8,8 @@ import { SupplierCompetition } from './components/SupplierCompetition';
 import { PriceHistoryChart } from './components/PriceHistoryChart';
 import { RealMarginCalculator } from './components/RealMarginCalculator';
 import { MultiWarehouseStock } from './components/MultiWarehouseStock';
-import { useProduct, useUpdateProduct, useUploadMedia } from '@/shared/hooks/api/useProducts';
+import { useProduct } from '@/features/catalog/hooks/useProduct';
+// import { useUpdateProduct, useUploadMedia } from '@/features/product-detail/hooks';
 import { Button } from '@/shared/components/ui/button';
 import { ChevronLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -54,53 +55,31 @@ function ProductDetailContent({ product }: { product: ProductData }) {
   const [pendingImages, setPendingImages] = useState<File[]>([]);
 
   // Valores efectivos: draft tiene precedencia sobre los datos del servidor
-  const descriptionsValue = descriptions ?? product.descriptions;
+  // Normalizar fallback para idiomas opcionales (backend puede no enviar en/fr)
+  const emptyLang = { title: '', description: '' };
+  const normalizedDescriptions = {
+    es: product.descriptions.es,
+    en: product.descriptions.en ?? emptyLang,
+    fr: product.descriptions.fr ?? emptyLang,
+  };
+  const descriptionsValue = descriptions ?? normalizedDescriptions;
   const apiWinner = product.supplierPricing.find((sp) => sp.isWinner)?.supplier ?? '';
   const effectiveWinner = selectedWinner || apiWinner;
 
-  const { mutateAsync: updateProduct, isPending: isUpdating } = useUpdateProduct();
-  const { mutateAsync: uploadMedia, isPending: isUploading } = useUploadMedia();
-
-  const isSaving = isUpdating || isUploading;
+  // TODO: Implementar useUpdateProduct y useUploadMedia en features/product-detail/hooks/
+  // const { mutateAsync: updateProduct, isPending: isUpdating } = useUpdateProduct();
+  // const { mutateAsync: uploadMedia, isPending: isUploading } = useUploadMedia();
+  const isSaving = false;
 
   const handleSaveDraft = useCallback(async () => {
-    try {
-      const updatePayload: Record<string, unknown> = {
-        descriptions: {
-          es: { title: descriptionsValue.es.title, description: descriptionsValue.es.description },
-          en: { title: descriptionsValue.en.title, description: descriptionsValue.en.description },
-          fr: { title: descriptionsValue.fr.title, description: descriptionsValue.fr.description },
-        },
-      };
-
-      updatePayload.pricing_mode = manualOverride ? 'manual' : 'auto';
-      if (manualOverride && effectiveWinner) {
-        updatePayload.winner_supplier_name = effectiveWinner;
-      }
-
-      // Primero metadatos, luego imágenes (secuencial para evitar registros huérfanos si falla)
-      await updateProduct({ id: product.id, payload: updatePayload });
-
-      if (pendingImages.length > 0) {
-        await uploadMedia({ id: product.id, files: pendingImages });
-        setPendingImages([]);
-      }
-
-      toast.success('Borrador guardado correctamente');
-    } catch (err) {
-      console.error('Error saving draft:', err);
-      toast.error('Error al guardar el borrador');
-    }
-  }, [product.id, descriptionsValue, manualOverride, effectiveWinner, pendingImages, updateProduct, uploadMedia]);
+    // TODO: Implementar useUpdateProduct y useUploadMedia
+    toast.info('Guardar borrador no implementado aún');
+  }, []);
 
   const handlePublish = useCallback(async () => {
-    try {
-      await updateProduct({ id: product.id, payload: { status: 'active' } });
-      toast.success('Producto publicado');
-    } catch {
-      toast.error('Error al publicar el producto');
-    }
-  }, [product.id, updateProduct]);
+    // TODO: Implementar publish
+    toast.info('Publicar no implementado aún');
+  }, []);
 
   const handleManualOverrideChange = useCallback(
     (value: boolean) => {
