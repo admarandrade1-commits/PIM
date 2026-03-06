@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileUp, Upload } from 'lucide-react';
 import { MainLayout } from '@/shared/components/layout/MainLayout';
-import { ImporterStepper } from '@/shared/components/importer/ImporterStepper';
-import { MappingCanvas } from '@/shared/components/importer/MappingCanvas';
-import { DataPreviewTable } from '@/shared/components/importer/DataPreviewTable';
-import { ValidationStep } from '@/shared/components/importer/ValidationStep';
+import { ImporterStepper } from './components/ImporterStepper';
+import { MappingCanvas } from './components/MappingCanvas';
+import { DataPreviewTable } from './components/DataPreviewTable';
+import { ValidationStep } from './components/ValidationStep';
 import { Button } from '@/shared/components/ui/button';
 import { toast } from 'sonner';
 

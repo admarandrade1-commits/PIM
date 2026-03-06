@@ -8,13 +8,13 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
 const CatalogPage = lazy(() => import("./features/catalog"));
-const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
-const ImporterPage = lazy(() => import("./pages/ImporterPage"));
-const SettingsPage = lazy(() => import("./pages/SettingsPage"));
-const ZombiProductsPage = lazy(() => import("./pages/ZombiProductsPage"));
-const AttributeNormalizationPage = lazy(() => import("./pages/AttributeNormalizationPage"));
-const BundlesPage = lazy(() => import("./pages/BundlesPage"));
-const ChannelRulesPage = lazy(() => import("./pages/ChannelRulesPage"));
+const ProductDetailPage = lazy(() => import("./features/product-detail"));
+const ImporterPage = lazy(() => import("./features/importer"));
+const SettingsPage = lazy(() => import("./features/settings"));
+const ZombiProductsPage = lazy(() => import("./features/zombie-products"));
+const AttributeNormalizationPage = lazy(() => import("./features/attribute-normalization"));
+const BundlesPage = lazy(() => import("./features/bundles"));
+const ChannelRulesPage = lazy(() => import("./features/channel-rules"));
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -27,36 +27,59 @@ PIM-front/
     ├── App.tsx             # QueryClientProvider + BrowserRouter + Routes (lazy)
     ├── main.tsx
     ├── features/
-    │   └── catalog/                    # Feature principal (único 100% funcional)
-    │       ├── index.ts                # Re-export default para lazy()
-    │       ├── CatalogPage.tsx         # Página principal (~60 líneas)
-    │       ├── components/
-    │       │   ├── CatalogHeader.tsx
-    │       │   ├── ProductTable.tsx    # Tabla — navega a /productos/:id al clicar fila
-    │       │   ├── PagePagination.tsx
-    │       │   ├── BulkActionsBar.tsx
-    │       │   ├── EditablePrice.tsx
-    │       │   ├── StockBar.tsx
-    │       │   ├── SupplierBadge.tsx
-    │       │   ├── ExportDialog.tsx
-    │       │   ├── ChannelCard.tsx
-    │       │   └── filter/
-    │       │       ├── FilterPanel.tsx           # Orquestador (memo, props pre-computadas)
-    │       │       ├── FilterPanelCollapsed.tsx
-    │       │       ├── SearchFilter.tsx
-    │       │       ├── MultiSelectFilter.tsx     # useMemo + useCallback, labelByValue Map
-    │       │       ├── AvailabilityFilter.tsx
-    │       │       ├── PillSelectFilter.tsx      # Single-select
-    │       │       ├── PriceRangeFilter.tsx
-    │       │       ├── IdentifierFilter.tsx
-    │       │       └── index.ts
-    │       ├── hooks/
-    │       │   ├── useCatalogFilters.ts  # Estado filtros + handlers memoizados (useMemo/useCallback)
-    │       │   └── useCatalogData.ts    # useProducts + brands/suppliers/categories + memoized options
-    │       ├── services/
-    │       │   └── products-action.ts   # getProductsAction, ProductsParams, ProductStatus
-    │       └── types/
-    │           └── filters.ts           # FilterState, FilterOption
+    │   ├── catalog/                    # Catálogo de productos
+    │   │   ├── index.ts                # Re-export default para lazy()
+    │   │   ├── CatalogPage.tsx         # Página principal (~60 líneas)
+    │   │   ├── components/
+    │   │   │   ├── CatalogHeader.tsx
+    │   │   │   ├── ProductTable.tsx    # Tabla — navega a /productos/:id al clicar fila
+    │   │   │   ├── PagePagination.tsx
+    │   │   │   ├── BulkActionsBar.tsx
+    │   │   │   ├── EditablePrice.tsx
+    │   │   │   ├── StockBar.tsx
+    │   │   │   ├── SupplierBadge.tsx
+    │   │   │   ├── ExportDialog.tsx
+    │   │   │   ├── ChannelCard.tsx
+    │   │   │   └── filter/
+    │   │   │       ├── FilterPanel.tsx           # Orquestador (memo, props pre-computadas)
+    │   │   │       ├── FilterPanelCollapsed.tsx
+    │   │   │       ├── SearchFilter.tsx
+    │   │   │       ├── MultiSelectFilter.tsx     # useMemo + useCallback, labelByValue Map
+    │   │   │       ├── AvailabilityFilter.tsx
+    │   │   │       ├── PillSelectFilter.tsx      # Single-select
+    │   │   │       ├── PriceRangeFilter.tsx
+    │   │   │       ├── IdentifierFilter.tsx
+    │   │   │       └── index.ts
+    │   │   ├── hooks/
+    │   │   │   ├── useCatalogFilters.ts  # Estado filtros + handlers memoizados
+    │   │   │   └── useCatalogData.ts    # useProducts + brands/suppliers/categories + memoized options
+    │   │   ├── services/
+    │   │   │   └── products-action.ts   # getProductsAction, ProductsParams, ProductStatus
+    │   │   └── types/
+    │   │       └── filters.ts           # FilterState, FilterOption
+    │   ├── product-detail/             # Detalle de producto
+    │   │   ├── index.ts
+    │   │   ├── ProductDetailPage.tsx
+    │   │   └── components/             # Todos los componentes del detalle
+    │   ├── importer/                   # Importador CSV
+    │   │   ├── index.ts
+    │   │   ├── ImporterPage.tsx
+    │   │   └── components/             # ImporterStepper, MappingCanvas, etc.
+    │   ├── zombie-products/            # Productos zombi
+    │   │   ├── index.ts
+    │   │   └── ZombieProductsPage.tsx
+    │   ├── attribute-normalization/    # Normalización de atributos
+    │   │   ├── index.ts
+    │   │   └── AttributeNormalizationPage.tsx
+    │   ├── bundles/                    # Kits y bundles
+    │   │   ├── index.ts
+    │   │   └── BundlesPage.tsx
+    │   ├── channel-rules/              # Reglas de canal
+    │   │   ├── index.ts
+    │   │   └── ChannelRulesPage.tsx
+    │   └── settings/                  # Configuración
+    │       ├── index.ts
+    │       └── SettingsPage.tsx
     ├── shared/
     │   ├── api/
     │   │   └── client.ts               # pimApi (axios instance con VITE_API_URL)
@@ -67,9 +90,7 @@ PIM-front/
     │   │   │   └── AppSidebar.tsx
     │   │   ├── NavLink.tsx
     │   │   ├── FilterPill.tsx          # Pill reutilizable (selected/unselected), React.memo
-    │   │   ├── CollapsibleFilterSection.tsx  # Header colapsable con badge de count
-    │   │   ├── product/                # Componentes de detalle de producto
-    │   │   └── importer/               # Componentes del importador
+    │   │   └── CollapsibleFilterSection.tsx  # Header colapsable con badge de count
     │   ├── hooks/
     │   │   ├── api/
     │   │   │   ├── useProducts.ts      # queryKey: ['products', params]
@@ -89,15 +110,8 @@ PIM-front/
     │   │   └── suppliers.ts
     │   └── utils/
     │       └── utils.ts                # cn() helper
-    └── pages/                          # Páginas no-catalog (aún sin feature folder propio)
+    └── pages/                          # Solo páginas sin feature propio
         ├── Index.tsx                   # → /catalog redirect
-        ├── ProductDetailPage.tsx
-        ├── ImporterPage.tsx
-        ├── SettingsPage.tsx
-        ├── ZombiProductsPage.tsx
-        ├── AttributeNormalizationPage.tsx
-        ├── BundlesPage.tsx
-        ├── ChannelRulesPage.tsx
         └── NotFound.tsx
 ```
 
@@ -171,7 +185,7 @@ enum Status { Draft='draft', Active='active', Inactive='inactive' }
 2. `useCatalogFilters` devuelve estado memoizado de filtros y handlers
 3. `FilterPanel` recibe valores pre-computados (selectedBrands, activeCount, etc.)
 4. `ProductTable` navega a `/productos/:id` al clicar fila
-5. `ProductDetailPage` (en pages/) usa hooks de shared/
+5. `ProductDetailPage` (en features/product-detail/) usa hooks de shared/
 
 ## Convenciones
 

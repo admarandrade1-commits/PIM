@@ -1,18 +1,18 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/shared/components/layout/MainLayout';
-import { ProductHeader } from '@/shared/components/product/ProductHeader';
-import { ProductIdentity } from '@/shared/components/product/ProductIdentity';
-import { ProductContent } from '@/shared/components/product/ProductContent';
-import { SupplierCompetition } from '@/shared/components/product/SupplierCompetition';
-import { PriceHistoryChart } from '@/shared/components/product/PriceHistoryChart';
-import { RealMarginCalculator } from '@/shared/components/product/RealMarginCalculator';
-import { MultiWarehouseStock } from '@/shared/components/product/MultiWarehouseStock';
+import { ProductHeader } from './components/ProductHeader';
+import { ProductIdentity } from './components/ProductIdentity';
+import { ProductContent } from './components/ProductContent';
+import { SupplierCompetition } from './components/SupplierCompetition';
+import { PriceHistoryChart } from './components/PriceHistoryChart';
+import { RealMarginCalculator } from './components/RealMarginCalculator';
+import { MultiWarehouseStock } from './components/MultiWarehouseStock';
 import { useProduct, useUpdateProduct, useUploadMedia } from '@/shared/hooks/api/useProducts';
 import { Button } from '@/shared/components/ui/button';
 import { ChevronLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import type { Product } from '@/shared/types/product';
+import type { ProductData } from '@/shared/types/product';
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -46,9 +46,9 @@ export default function ProductDetailPage() {
   return <ProductDetailContent product={product} />;
 }
 
-function ProductDetailContent({ product }: { product: Product }) {
+function ProductDetailContent({ product }: { product: ProductData }) {
   // Estado de borrador — null significa "sin editar aún, usar datos del servidor"
-  const [descriptions, setDescriptions] = useState<Product['descriptions'] | null>(null);
+  const [descriptions, setDescriptions] = useState<ProductData['descriptions'] | null>(null);
   const [manualOverride, setManualOverride] = useState(product.pricingMode === 'manual');
   const [selectedWinner, setSelectedWinner] = useState('');
   const [pendingImages, setPendingImages] = useState<File[]>([]);
