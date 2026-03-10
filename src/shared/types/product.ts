@@ -30,6 +30,7 @@ export interface ProductData {
   pricingMode:             PricingMode;
   media:                   Media[];
   variants:                Variant[];
+  groupKey?:               string;
 }
 export interface LangDescription {
   title:       string;
@@ -90,5 +91,5 @@ export interface Variant {
 }
 
 export interface Options {
-  variant?: string;
+  [key: string]: string;
 }

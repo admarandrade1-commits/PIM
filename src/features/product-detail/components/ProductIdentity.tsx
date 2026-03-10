@@ -47,24 +47,25 @@ export function ProductIdentity({ product }: ProductIdentityProps) {
         </CardContent>
       </Card>
 
-      {/* Specs Card */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">
-            Especificaciones
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <dl className="space-y-2">
-            {Object.entries(product.specs).map(([key, value]) => (
-              <div key={key} className="flex justify-between items-baseline gap-2">
-                <dt className="text-xs text-muted-foreground shrink-0">{key}</dt>
-                <dd className="text-sm font-medium text-right">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </CardContent>
-      </Card>
+      {product.specs.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold">
+              Especificaciones
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="space-y-2">
+              {Object.entries(product.specs).map(([key, value]) => (
+                <div key={key} className="flex justify-between items-baseline gap-2">
+                  <dt className="text-xs text-muted-foreground shrink-0">{key}</dt>
+                  <dd className="text-sm font-medium text-right">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
