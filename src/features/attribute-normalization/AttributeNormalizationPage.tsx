@@ -5,11 +5,20 @@ import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/badge';
 import { Input } from '@/shared/components/ui/input';
 import { GitMerge, Check, X, Pencil, CheckCheck } from 'lucide-react';
-import { mockAttributeConflicts, type AttributeConflict } from '@/data/mockAttributeConflicts';
 import { toast } from 'sonner';
 
+interface AttributeConflict {
+  id: string;
+  originalValue: string;
+  supplier: string;
+  productSku: string;
+  suggestedMasterAttribute: string;
+  normalizedValue: string;
+  status: 'pending' | 'accepted' | 'ignored';
+}
+
 export default function AttributeNormalizationPage() {
-  const [conflicts, setConflicts] = useState<AttributeConflict[]>(mockAttributeConflicts);
+  const [conflicts, setConflicts] = useState<AttributeConflict[]>();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
 

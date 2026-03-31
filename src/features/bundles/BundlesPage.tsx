@@ -7,11 +7,26 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Layers, Plus, Package, AlertTriangle } from 'lucide-react';
-import { mockBundles, type Bundle } from '@/data/mockBundles';
 import { toast } from 'sonner';
 
+interface BundleComponent {
+  productId: string;
+  productName: string;
+  sku: string;
+  stock: number;
+  costPrice: number;
+}
+interface Bundle {
+  id: string;
+  name: string;
+  sku: string;
+  bundlePrice: number;
+  components: BundleComponent[];
+  isActive: boolean;
+}
+
 export default function BundlesPage() {
-  const [bundles, setBundles] = useState<Bundle[]>(mockBundles);
+  const [bundles, setBundles] = useState<Bundle[]>();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const getMinStock = (bundle: Bundle) => Math.min(...bundle.components.map((c) => c.stock));

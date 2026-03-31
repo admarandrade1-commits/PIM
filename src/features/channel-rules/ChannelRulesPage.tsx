@@ -9,11 +9,26 @@ import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
 import { ShieldCheck, Plus, Ban, ArrowRight, Package } from 'lucide-react';
-import { mockChannelRules, type ChannelRule } from '@/data/mockChannelRules';
 import { toast } from 'sonner';
 
+interface ChannelRule {
+  id: string;
+  name: string;
+  condition: {
+    field: string;
+    operator: string;
+    value: string;
+  };
+  action: {
+    type: 'block';
+    channel: string;
+  };
+  isActive: boolean;
+  affectedCount: number;
+}
+
 export default function ChannelRulesPage() {
-  const [rules, setRules] = useState<ChannelRule[]>(mockChannelRules);
+  const [rules, setRules] = useState<ChannelRule[]>();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const toggleRule = (id: string) => {
