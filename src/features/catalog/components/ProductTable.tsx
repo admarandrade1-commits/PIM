@@ -142,7 +142,6 @@ export function ProductTable({
                 )}
                 <EditablePrice
                   value={product.costPrice}
-                  onChange={(value) => onProductUpdate(product.id, { costPrice: value })}
                 />
               </div>
             </TableCell>
