@@ -142,6 +142,7 @@ export function ProductTable({
                 )}
                 <EditablePrice
                   value={product.costPrice}
+                  readOnly
                 />
               </div>
             </TableCell>

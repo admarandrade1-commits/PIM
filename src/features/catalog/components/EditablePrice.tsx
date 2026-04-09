@@ -4,10 +4,11 @@ import { cn } from '@/shared/utils/utils';
 interface EditablePriceProps {
   value: number;
   onChange?: (value: number) => void;
+  readOnly?: boolean;
   className?: string;
 }
 
-export function EditablePrice({ value, onChange, className }: EditablePriceProps) {
+export function EditablePrice({ value, onChange, readOnly, className }: EditablePriceProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(value.toFixed(2));
   const inputRef = useRef<HTMLInputElement>(null);
@@ -37,6 +38,14 @@ export function EditablePrice({ value, onChange, className }: EditablePriceProps
       setIsEditing(false);
     }
   };
+
+  if (readOnly) {
+    return (
+      <span className={cn('text-sm px-1 py-0.5 tabular-nums', className)}>
+        {value.toFixed(2)} €
+      </span>
+    );
+  }
 
   if (isEditing) {
     return (
