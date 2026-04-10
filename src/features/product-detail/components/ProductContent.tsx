@@ -8,6 +8,7 @@ import { Label } from '@/shared/components/ui/label';
 import { Button } from '@/shared/components/ui/button';
 import { toast } from 'sonner';
 import type { ProductData as Product } from '@/shared/types/product';
+import { generateProductDescriptionAction } from '@/features/product-detail/services/description-action';
 // import { useSetMediaCover } from '@/features/product-detail/hooks/useSetMediaCover';  // TODO: Implementar
 
 interface ProductContentProps {
@@ -26,12 +27,6 @@ const langLabels: Record<Lang, string> = {
   fr: '🇫🇷 Français',
 };
 
-const aiDescriptions: Record<Lang, string> = {
-  es: 'Descubre el rendimiento sin compromisos con este dispositivo de última generación. Su diseño premium combina potencia bruta con una experiencia visual inmersiva gracias a su pantalla OLED de alta resolución. Ideal para profesionales y entusiastas que buscan lo mejor del mercado. Disfruta de una autonomía excepcional y conectividad avanzada.',
-  en: 'Experience uncompromising performance with this cutting-edge device. Its premium design combines raw power with an immersive visual experience thanks to its high-resolution OLED display. Perfect for professionals and enthusiasts seeking the best on the market. Enjoy exceptional battery life and advanced connectivity.',
-  fr: 'Découvrez des performances sans compromis avec cet appareil de dernière génération. Son design premium combine puissance brute et expérience visuelle immersive grâce à son écran OLED haute résolution. Idéal pour les professionnels et passionnés à la recherche du meilleur. Profitez d\'une autonomie exceptionnelle et d\'une connectivité avancée.',
-};
-
 export function ProductContent({
   product,
   descriptions,
@@ -46,7 +41,7 @@ export function ProductContent({
   // TODO: Implementar useSetMediaCover en features/product-detail/hooks/
   const setMediaCover = (_args: unknown, _callbacks?: unknown) => {};
   const isSettingCover = false;
-  const coverVariables: undefined = undefined;
+  const coverVariables: { mediaId?: number } | null = null;
 
   const handleTitleChange = (lang: Lang, value: string) => {
     onDescriptionsChange({
@@ -62,29 +57,71 @@ export function ProductContent({
     });
   };
 
-  const handleAiGenerate = (lang: Lang) => {
-    setIsGenerating(lang);
-    setTimeout(() => {
-      onDescriptionsChange({
-        ...descriptions,
-        [lang]: { ...descriptions[lang], description: aiDescriptions[lang] },
-      });
-      setIsGenerating(null);
-      toast.success(`Descripción en ${langLabels[lang]} generada con IA`);
-    }, 2000);
+  const requestGeneratedDescription = async (lang: Lang): Promise<string> => {
+    const title = descriptions[lang]?.title?.trim() || product.name;
+    const existingDescription = descriptions[lang]?.description?.trim();
+    const domain = window.location.hostname;
+
+    const promptLines = [
+      `Genera una descripcion de producto en ${lang} orientada a SEO, clara, con subtitulos y listas.`,
+      `Nombre del producto: ${title}`,
+      existingDescription ? `Tomar como base: ${existingDescription}` : 'Crear contenido desde cero.',
+      'Entregar contenido en HTML simple y limpio.',
+    ];
+
+    return generateProductDescriptionAction({
+      chatId: `product-${product.id}-${lang}-${Date.now()}`,
+      payload: {
+        prompt: promptLines.join('\n'),
+        web: true,
+        productName: title,
+        domain,
+        productId: product.id,
+      },
+    });
   };
 
-  const handleGenerateAll = () => {
-    setIsGenerating('all');
-    setTimeout(() => {
+  const handleAiGenerate = async (lang: Lang) => {
+    setIsGenerating(lang);
+
+    try {
+      const generatedDescription = await requestGeneratedDescription(lang);
+
       onDescriptionsChange({
-        es: { ...descriptions.es, description: aiDescriptions.es },
-        en: { ...descriptions.en, description: aiDescriptions.en },
-        fr: { ...descriptions.fr, description: aiDescriptions.fr },
+        ...descriptions,
+        [lang]: { ...descriptions[lang], description: generatedDescription },
       });
+
+      toast.success(`Descripción en ${langLabels[lang]} generada con IA`);
+    } catch (error) {
+      console.error('Error generating description:', error);
+      toast.error(`No se pudo generar la descripción en ${langLabels[lang]}`);
+    } finally {
       setIsGenerating(null);
+    }
+  };
+
+  const handleGenerateAll = async () => {
+    setIsGenerating('all');
+
+    try {
+      const esDescription = await requestGeneratedDescription('es');
+      const enDescription = await requestGeneratedDescription('en');
+      const frDescription = await requestGeneratedDescription('fr');
+
+      onDescriptionsChange({
+        es: { ...descriptions.es, description: esDescription },
+        en: { ...descriptions.en, description: enDescription },
+        fr: { ...descriptions.fr, description: frDescription },
+      });
+
       toast.success('Descripciones generadas en los 3 idiomas');
-    }, 3000);
+    } catch (error) {
+      console.error('Error generating all descriptions:', error);
+      toast.error('No se pudieron generar todas las descripciones');
+    } finally {
+      setIsGenerating(null);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -296,7 +333,7 @@ export function ProductContent({
 
             {/* Estado vacío: se muestra cuando no hay imágenes guardadas ni pendientes */}
             {allImages.length === 0 && (
-              <div className="col-span-3 aspect-[3/1] rounded-lg border border-dashed border-border bg-muted/30 flex flex-col items-center justify-center gap-2 text-muted-foreground">
+              <div className="col-span-3 aspect-3/1 rounded-lg border border-dashed border-border bg-muted/30 flex flex-col items-center justify-center gap-2 text-muted-foreground">
                 <ImageIcon className="w-8 h-8 text-muted-foreground/40" />
                 <span className="text-xs">Este producto no tiene imágenes todavía</span>
               </div>
