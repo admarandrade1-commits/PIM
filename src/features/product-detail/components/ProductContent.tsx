@@ -35,7 +35,12 @@ export function ProductContent({
   onAddImages,
 }: ProductContentProps) {
   const [activeLang, setActiveLang] = useState<Lang>('es');
-  const [isGenerating, setIsGenerating] = useState<Lang | 'all' | null>(null);
+  const [isGenerating, setIsGenerating] = useState<
+    | { type: 'description'; lang: Lang }
+    | { type: 'title'; lang: Lang }
+    | { type: 'all-descriptions' }
+    | null
+  >(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // TODO: Implementar useSetMediaCover en features/product-detail/hooks/
@@ -70,7 +75,7 @@ export function ProductContent({
     ];
 
     return generateProductDescriptionAction({
-      chatId: `product-${product.id}-${lang}-${Date.now()}`,
+      chatId: `PIM-product-description-${product.id}-${lang}-${Date.now()}`,
       payload: {
         prompt: promptLines.join('\n'),
         web: true,
@@ -81,8 +86,33 @@ export function ProductContent({
     });
   };
 
+  const requestGeneratedTitle = async (lang: Lang): Promise<string> => {
+    const currentTitle = descriptions[lang]?.title?.trim() || product.name;
+    const currentDescription = descriptions[lang]?.description?.trim();
+    const domain = window.location.hostname;
+
+    const promptLines = [
+      `Optimiza el titulo SEO de este producto en ${lang}.`,
+      `Titulo actual: ${currentTitle}`,
+      currentDescription ? `Contexto del producto: ${currentDescription}` : `Nombre base del producto: ${product.name}`,
+      'Devolver solamente un titulo final, claro, natural y orientado a conversion.',
+      'Sin comillas, sin markdown y sin texto adicional.',
+    ];
+
+    return generateProductDescriptionAction({
+      chatId: `PIM-product-title-${product.id}-${lang}-${Date.now()}`,
+      payload: {
+        prompt: promptLines.join('\n'),
+        web: true,
+        productName: currentTitle,
+        domain,
+        productId: product.id,
+      },
+    });
+  };
+
   const handleAiGenerate = async (lang: Lang) => {
-    setIsGenerating(lang);
+    setIsGenerating({ type: 'description', lang });
 
     try {
       const generatedDescription = await requestGeneratedDescription(lang);
@@ -101,8 +131,28 @@ export function ProductContent({
     }
   };
 
+  const handleAiOptimizeTitle = async (lang: Lang) => {
+    setIsGenerating({ type: 'title', lang });
+
+    try {
+      const generatedTitle = (await requestGeneratedTitle(lang)).trim();
+
+      onDescriptionsChange({
+        ...descriptions,
+        [lang]: { ...descriptions[lang], title: generatedTitle },
+      });
+
+      toast.success(`Título en ${langLabels[lang]} mejorado con IA`);
+    } catch (error) {
+      console.error('Error improving title:', error);
+      toast.error(`No se pudo mejorar el título en ${langLabels[lang]}`);
+    } finally {
+      setIsGenerating(null);
+    }
+  };
+
   const handleGenerateAll = async () => {
-    setIsGenerating('all');
+    setIsGenerating({ type: 'all-descriptions' });
 
     try {
       const esDescription = await requestGeneratedDescription('es');
@@ -177,7 +227,7 @@ export function ProductContent({
               onClick={handleGenerateAll}
               disabled={isGenerating !== null}
             >
-              {isGenerating === 'all' ? (
+              {isGenerating?.type === 'all-descriptions' ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
                 <Sparkles className="w-3.5 h-3.5" />
@@ -199,7 +249,23 @@ export function ProductContent({
             {(Object.keys(langLabels) as Lang[]).map((lang) => (
               <TabsContent key={lang} value={lang} className="space-y-4 mt-0">
                 <div className="space-y-2">
-                  <Label className="text-xs text-muted-foreground">Título</Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs text-muted-foreground">Título</Label>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-xs gap-1 h-7 text-primary"
+                      onClick={() => handleAiOptimizeTitle(lang)}
+                      disabled={isGenerating !== null}
+                    >
+                      {isGenerating?.type === 'title' && isGenerating.lang === lang ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <Sparkles className="w-3 h-3" />
+                      )}
+                      Mejorar con IA
+                    </Button>
+                  </div>
                   <Input
                     value={descriptions[lang].title}
                     onChange={(e) => handleTitleChange(lang, e.target.value)}
@@ -216,7 +282,7 @@ export function ProductContent({
                       onClick={() => handleAiGenerate(lang)}
                       disabled={isGenerating !== null}
                     >
-                      {isGenerating === lang ? (
+                      {isGenerating?.type === 'description' && isGenerating.lang === lang ? (
                         <Loader2 className="w-3 h-3 animate-spin" />
                       ) : (
                         <Sparkles className="w-3 h-3" />
