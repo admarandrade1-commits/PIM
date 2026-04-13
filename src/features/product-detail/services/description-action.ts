@@ -25,7 +25,7 @@ interface GenerateProductDescriptionParams {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const pimBaseUrl = (import.meta.env.VITE_PIM_URL || '/admin_512/api_v2').replace(/\/$/, '');
+const pimBaseUrl = (import.meta.env.VITE_ERP_URL || '/admin_512/api_v2').replace(/\/$/, '');
 const pimGptApi = axios.create({
     baseURL: pimBaseUrl,
 });
