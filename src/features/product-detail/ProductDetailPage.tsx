@@ -9,6 +9,7 @@ import { PriceHistoryChart } from './components/PriceHistoryChart';
 import { RealMarginCalculator } from './components/RealMarginCalculator';
 import { MultiWarehouseStock } from './components/MultiWarehouseStock';
 import { VariantsPanel } from './components/VariantsPanel';
+import { SalePriceCard } from './components/SalePriceCard';
 import { useProduct } from '@/features/catalog/hooks/useProduct';
 // import { useUpdateProduct, useUploadMedia } from '@/features/product-detail/hooks';
 import { Button } from '@/shared/components/ui/button';
@@ -117,6 +118,7 @@ function ProductDetailContent({ product }: { product: ProductData }) {
           <div className="grid grid-cols-[1fr_2fr_1fr] gap-4 p-4 min-h-full">
             <aside className="space-y-4">
               <ProductIdentity product={product} />
+              <SalePriceCard product={product} />
               <VariantsPanel product={product} />
               <RealMarginCalculator product={product} />
             </aside>

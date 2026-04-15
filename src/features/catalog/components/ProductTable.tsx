@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronRight, ImageIcon } from 'lucide-react';
+import { AlertTriangle, ChevronRight, ImageIcon, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/shared/utils/utils';
 import { Checkbox } from '@/shared/components/ui/checkbox';
@@ -14,7 +14,7 @@ import {
 import { StockBar } from './StockBar';
 import { SupplierBadge } from './SupplierBadge';
 import { EditablePrice } from './EditablePrice';
-import type { ProductData } from '@/shared/types/product';
+import { PricingMode, type ProductData } from '@/shared/types/product';
 
 interface ProductTableProps {
   products: ProductData[];
@@ -147,10 +147,21 @@ export function ProductTable({
               </div>
             </TableCell>
             <TableCell className="px-2 py-1.5 text-right">
-              <EditablePrice
-                value={product.salePrice}
-                onChange={(value) => onProductUpdate(product.id, { salePrice: value })}
-              />
+              <div className="flex items-center justify-end gap-1">
+                {product.salePriceMode === PricingMode.Auto && (
+                  <span
+                    title="Precio calculado automáticamente"
+                    className="flex items-center gap-0.5 text-[10px] font-medium text-blue-500 bg-blue-50 px-1 py-0.5 rounded shrink-0"
+                  >
+                    <Zap className="w-2.5 h-2.5" />
+                    AUTO
+                  </span>
+                )}
+                <EditablePrice
+                  value={product.salePrice}
+                  onChange={(value) => onProductUpdate(product.id, { salePrice: value })}
+                />
+              </div>
             </TableCell>
             <TableCell className="px-2 py-1.5">
               <StockBar stock={product.stock} level={product.stockLevel} />

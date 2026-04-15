@@ -18,6 +18,7 @@ export interface ProductData {
   mainSupplier:            string;
   costPrice:               number;
   salePrice:               number;
+  salePriceMode:           PricingMode;
   stock:                   number;
   stockLevel:              StockLevel;
   isActive:                boolean;
@@ -31,6 +32,7 @@ export interface ProductData {
   media:                   Media[];
   variants:                Variant[];
   groupKey?:               string;
+  price:                   number;
 }
 export interface LangDescription {
   title:       string;

@@ -7,6 +7,7 @@ import { PagePagination } from './components/PagePagination'
 import { CatalogHeader } from './components/CatalogHeader'
 import { useCatalogFilters } from './hooks/useCatalogFilters'
 import { useCatalogData } from './hooks/useCatalogData'
+import { useUpdateProduct } from '@/shared/hooks/api/useUpdateProduct'
 import { toast } from 'sonner'
 import type { ProductData } from '@/shared/types/product'
 
@@ -28,15 +29,18 @@ export default function CatalogPage() {
   } = useCatalogFilters()
 
   const { products, brandOptions, categoryOptions, supplierOptions } = useCatalogData(filters, page)
+  const { mutate: updateProduct } = useUpdateProduct()
 
   const data = products.data
   const productList = data?.data ?? []
 
   const handleToggleFilter = useCallback(() => setIsFilterOpen((v) => !v), [])
 
-  const handleProductUpdate = useCallback((_id: string, _updates: Partial<ProductData>) => {
-    return
-  }, [])
+  const handleProductUpdate = useCallback((id: string, updates: Partial<ProductData>) => {
+    if (updates.salePrice !== undefined) {
+      updateProduct({ id, payload: { sale_price: updates.salePrice } })
+    }
+  }, [updateProduct])
 
   if (products.error) {
     return (

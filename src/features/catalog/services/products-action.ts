@@ -41,3 +41,23 @@ export async function getProductByIdAction(id: string) {
   const { data } = await pimApi.get(`/products/${id}`);
   return data;
 }
+
+export interface UpdateProductPayload {
+  status?: string;
+  pricing_mode?: string;
+  cost_price?: number;
+  sale_price?: number;
+  descriptions?: Record<string, { title?: string; description?: string }>;
+  winner_supplier_name?: string;
+  attributes?: Record<string, unknown>;
+}
+
+export async function updateProductAction(id: string, payload: UpdateProductPayload) {
+  const { data } = await pimApi.put(`/products/${id}`, payload);
+  return data;
+}
+
+export async function resetSalePriceAction(id: string) {
+  const { data } = await pimApi.post(`/products/${id}/reset-sale-price`);
+  return data;
+}

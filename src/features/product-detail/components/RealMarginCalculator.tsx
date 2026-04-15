@@ -36,7 +36,7 @@ export function RealMarginCalculator({ product }: RealMarginCalculatorProps) {
     : netMarginPercent >= 5
       ? 'bg-warning/10 border-warning/30'
       : 'bg-destructive/10 border-destructive/30';
-
+console.log(product.price);
   return (
     <Card>
       <CardHeader className="pb-2">
