@@ -16,6 +16,11 @@ export default defineConfig(() => ({
         target: 'http://localhost:3001',
         changeOrigin: true,
       },
+      '/admin_512': {
+        target: 'https://ladywoman.local', // deberia ser una url del erp a la que siempre se le pueda pegar
+        changeOrigin: true,
+        secure: false,
+      },
       '/uploads': {
         target: 'http://localhost:3001',
         changeOrigin: true,
