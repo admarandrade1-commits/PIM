@@ -76,16 +76,33 @@ function ProductDetailContent({ product }: { product: ProductData }) {
       toast.info('No hay cambios que guardar');
       return;
     }
+    // Solo enviar idiomas que difieren del dato original del servidor
+    type LangEntry = { title?: string; description?: string };
+    const changedDescriptions: Record<string, LangEntry> = {};
+    for (const lang of ['es', 'en', 'fr'] as const) {
+      const original = product.descriptions[lang as keyof typeof product.descriptions];
+      const draft = descriptions[lang as keyof typeof descriptions];
+      if (
+        draft.title !== (original?.title ?? '') ||
+        draft.description !== (original?.description ?? '')
+      ) {
+        changedDescriptions[lang] = draft;
+      }
+    }
+    if (Object.keys(changedDescriptions).length === 0) {
+      toast.info('No hay cambios que guardar');
+      return;
+    }
     setIsSaving(true);
     try {
-      await updateProductAction(product.id, { descriptions: descriptions as unknown as Record<string, { title?: string; description?: string }> });
+      await updateProductAction(product.id, { descriptions: changedDescriptions });
       toast.success('Borrador guardado');
     } catch {
       toast.error('Error al guardar el borrador');
     } finally {
       setIsSaving(false);
     }
-  }, [descriptions, product.id]);
+  }, [descriptions, product.id, product.descriptions]);
 
   const handlePublish = useCallback(async () => {
     // TODO: Implementar publish
