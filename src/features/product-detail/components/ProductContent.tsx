@@ -8,7 +8,7 @@ import { Label } from '@/shared/components/ui/label';
 import { Button } from '@/shared/components/ui/button';
 import { toast } from 'sonner';
 import type { ProductData as Product } from '@/shared/types/product';
-import { generateProductDescriptionAction } from '@/features/product-detail/services/description-action';
+import { generateProductDescriptionAction, optimizeTitleAction } from '@/features/product-detail/services/description-action';
 // import { useSetMediaCover } from '@/features/product-detail/hooks/useSetMediaCover';  // TODO: Implementar
 
 interface ProductContentProps {
@@ -86,29 +86,8 @@ export function ProductContent({
     });
   };
 
-  const requestGeneratedTitle = async (lang: Lang): Promise<string> => {
-    const currentTitle = descriptions[lang]?.title?.trim() || product.name;
-    const currentDescription = descriptions[lang]?.description?.trim();
-    const domain = window.location.hostname;
-
-    const promptLines = [
-      `Optimiza el titulo SEO de este producto en ${lang}.`,
-      `Titulo actual: ${currentTitle}`,
-      currentDescription ? `Contexto del producto: ${currentDescription}` : `Nombre base del producto: ${product.name}`,
-      'Devolver solamente un titulo final, claro, natural y orientado a conversion.',
-      'Sin comillas, sin markdown y sin texto adicional.',
-    ];
-
-    return generateProductDescriptionAction({
-      chatId: `PIM-product-title-${product.id}-${lang}-${Date.now()}`,
-      payload: {
-        prompt: promptLines.join('\n'),
-        web: true,
-        productName: currentTitle,
-        domain,
-        productId: product.id,
-      },
-    });
+  const requestGeneratedTitle = (lang: Lang): Promise<string> => {
+    return optimizeTitleAction(product.id, lang);
   };
 
   const handleAiGenerate = async (lang: Lang) => {

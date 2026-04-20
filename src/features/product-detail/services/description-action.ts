@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios';
+import { pimApi } from '@/shared/api/client';
 
 export interface GenerateDescriptionPayload {
     prompt: string;
@@ -71,4 +72,15 @@ export async function generateProductDescriptionAction({
     }
 
     throw new Error('No se pudo obtener la descripcion generada a tiempo.');
+}
+
+export async function optimizeTitleAction(
+    productId: string | number,
+    locale = 'es'
+): Promise<string> {
+    const { data } = await pimApi.post<{ title: string }>(
+        `/products/${productId}/optimize-title`,
+        { locale }
+    );
+    return data.title;
 }
