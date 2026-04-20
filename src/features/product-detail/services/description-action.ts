@@ -31,49 +31,6 @@ const pimGptApi = axios.create({
     baseURL: pimBaseUrl,
 });
 
-export async function generateProductDescriptionAction({
-    chatId,
-    payload,
-    maxAttempts = 20,
-    pollIntervalMs = 1000,
-}: GenerateProductDescriptionParams): Promise<string> {
-    await pimGptApi.post<GenerateDescriptionResponse>(
-        '/gpt/generateDesc',
-        payload,
-        {
-            params: { chatId },
-        }
-    );
-
-    const productId = encodeURIComponent(String(payload.productId));
-
-    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-        try {
-            const { data } = await pimGptApi.get<GetDescriptionResponse>(
-                `/gpt/getDesc/${productId}`
-            );
-
-            const generated = data?.value?.trim();
-            if (generated) {
-                return generated;
-            }
-        } catch (error) {
-            const axiosError = error as AxiosError;
-            const status = axiosError.response?.status;
-
-            if (status !== 404 && status !== 202) {
-                throw error;
-            }
-        }
-
-        if (attempt < maxAttempts) {
-            await sleep(pollIntervalMs);
-        }
-    }
-
-    throw new Error('No se pudo obtener la descripcion generada a tiempo.');
-}
-
 export async function optimizeTitleAction(
     productId: string | number,
     locale = 'es'
@@ -83,4 +40,15 @@ export async function optimizeTitleAction(
         { locale }
     );
     return data.title;
+}
+
+export async function generateDescriptionAction(
+    productId: string | number,
+    locale = 'es'
+): Promise<string> {
+    const { data } = await pimApi.post<{ description: string }>(
+        `/products/${productId}/generate-description`,
+        { locale }
+    );
+    return data.description;
 }

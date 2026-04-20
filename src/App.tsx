@@ -26,6 +26,14 @@ const queryClient = new QueryClient({
   },
 });
 
+// Polyfill para draft-js (DraftWysiwyg): define global en window para evitar errores en Vite/Bun
+declare global {
+  interface Window { global: any }
+}
+if (typeof window !== 'undefined' && typeof window.global === 'undefined') {
+  window.global = window;
+}
+
 
 const LoadingSpinner = () => (
   <div className="flex items-center justify-center min-h-screen">
