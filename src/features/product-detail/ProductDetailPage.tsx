@@ -11,6 +11,7 @@ import { MultiWarehouseStock } from './components/MultiWarehouseStock';
 import { VariantsPanel } from './components/VariantsPanel';
 import { SalePriceCard } from './components/SalePriceCard';
 import { useProduct } from '@/features/catalog/hooks/useProduct';
+import { updateProductAction } from '@/features/catalog/services/products-action';
 // import { useUpdateProduct, useUploadMedia } from '@/features/product-detail/hooks';
 import { Button } from '@/shared/components/ui/button';
 import { ChevronLeft, Loader2 } from 'lucide-react';
@@ -68,15 +69,23 @@ function ProductDetailContent({ product }: { product: ProductData }) {
   const apiWinner = product.supplierPricing.find((sp) => sp.isWinner)?.supplier ?? '';
   const effectiveWinner = selectedWinner || apiWinner;
 
-  // TODO: Implementar useUpdateProduct y useUploadMedia en features/product-detail/hooks/
-  // const { mutateAsync: updateProduct, isPending: isUpdating } = useUpdateProduct();
-  // const { mutateAsync: uploadMedia, isPending: isUploading } = useUploadMedia();
-  const isSaving = false;
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleSaveDraft = useCallback(async () => {
-    // TODO: Implementar useUpdateProduct y useUploadMedia
-    toast.info('Guardar borrador no implementado aún');
-  }, []);
+    if (descriptions === null) {
+      toast.info('No hay cambios que guardar');
+      return;
+    }
+    setIsSaving(true);
+    try {
+      await updateProductAction(product.id, { descriptions: descriptions as unknown as Record<string, { title?: string; description?: string }> });
+      toast.success('Borrador guardado');
+    } catch {
+      toast.error('Error al guardar el borrador');
+    } finally {
+      setIsSaving(false);
+    }
+  }, [descriptions, product.id]);
 
   const handlePublish = useCallback(async () => {
     // TODO: Implementar publish
