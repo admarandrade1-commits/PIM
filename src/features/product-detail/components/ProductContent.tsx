@@ -1,15 +1,14 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ImagePlus, GripVertical, Sparkles, Loader2, ImageIcon, Star } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { Input } from '@/shared/components/ui/input';
-import { Textarea } from '@/shared/components/ui/textarea';
 import { Label } from '@/shared/components/ui/label';
 import { Button } from '@/shared/components/ui/button';
 import { toast } from 'sonner';
 import type { ProductData as Product } from '@/shared/types/product';
-import { generateProductDescriptionAction, optimizeTitleAction } from '@/features/product-detail/services/description-action';
-// import { useSetMediaCover } from '@/features/product-detail/hooks/useSetMediaCover';  // TODO: Implementar
+import { generateDescriptionAction, optimizeTitleAction } from '@/features/product-detail/services/description-action';
+import DraftWysiwyg from './DraftWysiwyg';
 
 interface ProductContentProps {
   product: Product;
@@ -63,27 +62,7 @@ export function ProductContent({
   };
 
   const requestGeneratedDescription = async (lang: Lang): Promise<string> => {
-    const title = descriptions[lang]?.title?.trim() || product.name;
-    const existingDescription = descriptions[lang]?.description?.trim();
-    const domain = window.location.hostname;
-
-    const promptLines = [
-      `Genera una descripcion de producto en ${lang} orientada a SEO, clara, con subtitulos y listas.`,
-      `Nombre del producto: ${title}`,
-      existingDescription ? `Tomar como base: ${existingDescription}` : 'Crear contenido desde cero.',
-      'Entregar contenido en HTML simple y limpio.',
-    ];
-
-    return generateProductDescriptionAction({
-      chatId: `PIM-product-description-${product.id}-${lang}-${Date.now()}`,
-      payload: {
-        prompt: promptLines.join('\n'),
-        web: true,
-        productName: title,
-        domain,
-        productId: product.id,
-      },
-    });
+    return generateDescriptionAction(product.id, lang);
   };
 
   const requestGeneratedTitle = (lang: Lang): Promise<string> => {
@@ -269,11 +248,9 @@ export function ProductContent({
                       Mejorar con IA
                     </Button>
                   </div>
-                  <Textarea
+                  <DraftWysiwyg
                     value={descriptions[lang].description}
-                    onChange={(e) => handleDescriptionChange(lang, e.target.value)}
-                    rows={4}
-                    className="resize-none"
+                    onChange={(html) => handleDescriptionChange(lang, html)}
                   />
                 </div>
               </TabsContent>
