@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback } from 'react'
 import type { FilterState } from '../types/filters'
 
 const EMPTY_FILTERS: FilterState = {}
-const DEFAULT_FILTERS: FilterState = { in_stock: true, has_image: true }
+const DEFAULT_FILTERS: FilterState = { in_stock: true, has_images: true }
 
 function normalizeToArray(value: string | string[] | undefined): string[] {
   if (Array.isArray(value)) return value
