@@ -8,6 +8,7 @@ const ALL_AVAIL_OPTIONS = [
   { value: 'inactive', label: 'Solo inactivos' },
   { value: 'draft', label: 'Borradores' },
   { value: 'in_stock', label: 'Con stock' },
+  { value: 'has_image', label: 'Con imagen' },
 ] as const
 
 interface AvailabilityFilterProps {
@@ -22,22 +23,25 @@ export const AvailabilityFilter = memo(function AvailabilityFilter({
   const isSelected = useCallback(
     (value: string) => {
       if (value === 'in_stock') return filters.in_stock === true
+      if (value === 'has_image') return filters.has_image === true
       return filters.status === value
     },
-    [filters.in_stock, filters.status],
+    [filters.in_stock, filters.has_image, filters.status],
   )
 
   const handleToggle = useCallback(
     (value: string) => {
       if (value === 'in_stock') {
         onFilterChange({ in_stock: filters.in_stock ? undefined : true })
+      } else if (value === 'has_image') {
+        onFilterChange({ has_image: filters.has_image ? undefined : true })
       } else {
         onFilterChange({
           status: filters.status === value ? undefined : (value as FilterState['status']),
         })
       }
     },
-    [filters.in_stock, filters.status, onFilterChange],
+    [filters.in_stock, filters.has_image, filters.status, onFilterChange],
   )
 
   const selectedCount = useMemo(

@@ -15,6 +15,7 @@ export interface ProductsParams {
   min_price?: number;
   max_price?: number;
   in_stock?: boolean;
+  has_image?: boolean;
 }
 
 export type ProductStatus = 'active' | 'inactive' | 'draft';

@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from 'react'
 import type { FilterState } from '../types/filters'
 
 const EMPTY_FILTERS: FilterState = {}
+const DEFAULT_FILTERS: FilterState = { in_stock: true, has_image: true }
 
 function normalizeToArray(value: string | string[] | undefined): string[] {
   if (Array.isArray(value)) return value
@@ -10,7 +11,7 @@ function normalizeToArray(value: string | string[] | undefined): string[] {
 }
 
 export function useCatalogFilters() {
-  const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS)
+  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
   const [page, setPage] = useState(1)
 
   const selectedBrands = useMemo(() => normalizeToArray(filters.brand), [filters.brand])
