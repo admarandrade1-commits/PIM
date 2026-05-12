@@ -82,14 +82,15 @@ export interface SupplierPricing {
 }
 
 export interface Variant {
-  id:              number;
-  sku:             string;
-  ean:             string;
-  options:         Options;
-  weightKg:        number;
-  stock:           number;
-  stockLevel:      StockLevel;
-  supplierPricing: SupplierPricing[];
+  id:               number;
+  sku:              string;
+  ean:              string;
+  options:          Options;
+  weightKg:         number;
+  stock:            number;
+  stockLevel:       StockLevel;
+  calculatedPrice:  number | null;
+  supplierPricing:  SupplierPricing[];
 }
 
 export interface Options {
