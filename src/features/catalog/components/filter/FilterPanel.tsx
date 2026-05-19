@@ -71,6 +71,12 @@ export const FilterPanel = memo(function FilterPanel({
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-thin">
         <SearchFilter value={filters.search} onFilterChange={onFilterChange} />
 
+        <IdentifierFilter
+          sku={filters.sku}
+          ean={filters.ean}
+          onFilterChange={onFilterChange}
+        />
+
         {brandOptions.length > 0 && (
           <MultiSelectFilter
             title="Marca"
@@ -103,12 +109,6 @@ export const FilterPanel = memo(function FilterPanel({
         <PriceRangeFilter
           minPrice={filters.min_price}
           maxPrice={filters.max_price}
-          onFilterChange={onFilterChange}
-        />
-
-        <IdentifierFilter
-          sku={filters.sku}
-          ean={filters.ean}
           onFilterChange={onFilterChange}
         />
       </div>
