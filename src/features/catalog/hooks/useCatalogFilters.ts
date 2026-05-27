@@ -1,6 +1,7 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import type { FilterState } from '../types/filters'
 
+const STORAGE_KEY = 'pim_catalog_filters'
 const EMPTY_FILTERS: FilterState = {}
 const DEFAULT_FILTERS: FilterState = { in_stock: true, has_images: true }
 
@@ -10,9 +11,27 @@ function normalizeToArray(value: string | string[] | undefined): string[] {
   return []
 }
 
+function loadFromStorage(): { filters: FilterState; page: number } {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // ignore parse errors
+  }
+  return { filters: DEFAULT_FILTERS, page: 1 }
+}
+
 export function useCatalogFilters() {
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
-  const [page, setPage] = useState(1)
+  const [filters, setFilters] = useState<FilterState>(() => loadFromStorage().filters)
+  const [page, setPage] = useState<number>(() => loadFromStorage().page)
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ filters, page }))
+    } catch {
+      // ignore quota errors
+    }
+  }, [filters, page])
 
   const selectedBrands = useMemo(() => normalizeToArray(filters.brand), [filters.brand])
   const selectedCategories = useMemo(() => normalizeToArray(filters.category), [filters.category])
