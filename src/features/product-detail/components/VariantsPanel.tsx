@@ -4,10 +4,10 @@ import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/badge';
-import { Layers, Tag, Loader2, Pencil, ChevronDown, ChevronUp } from 'lucide-react';
+import { Layers, Tag, Loader2, Pencil, ChevronDown, ChevronUp, ImageIcon } from 'lucide-react';
 import { cn } from '@/shared/utils/utils';
 import { useConfirmGrouping } from '../hooks/useConfirmGrouping';
-import type { ProductData, Variant } from '@/shared/types/product';
+import type { ProductData, Variant, Media } from '@/shared/types/product';
 
 interface Props {
   product: ProductData;
@@ -36,6 +36,17 @@ function stockLabel(stockLevel: Variant['stockLevel'], stock: number): { label: 
   if (stockLevel === 'none' || stock === 0) return { label: 'Sin stock', cls: 'text-destructive' };
   if (stockLevel === 'low') return { label: `${stock} uds (bajo)`, cls: 'text-yellow-600' };
   return { label: `${stock} uds`, cls: 'text-green-600' };
+}
+
+function getVariantImages(product: ProductData, variant: Variant): Media[] {
+  // Primeiro tenta imagens diretamente na variante
+  if (variant.media && variant.media.length > 0) {
+    return variant.media;
+  }
+  // Fallback: imagens do produto filtradas pelo variant_id
+  return product.media.filter(
+    (m) => m.variantId === variant.id || m.variantId == null
+  );
 }
 
 export function VariantsPanel({ product }: Props) {
@@ -91,6 +102,7 @@ export function VariantsPanel({ product }: Props) {
 
   const winnerPricing = selectedVariant?.supplierPricing.find((sp) => sp.isWinner);
   const stockInfo = selectedVariant ? stockLabel(selectedVariant.stockLevel, selectedVariant.stock) : null;
+  const variantImages = selectedVariant ? getVariantImages(product, selectedVariant) : [];
 
   return (
     <Card>
@@ -111,7 +123,7 @@ export function VariantsPanel({ product }: Props) {
       </CardHeader>
 
       <CardContent className="space-y-5">
-        {/* Selectores estilo ecommerce — solo lectura/navegación */}
+        {/* Selectores estilo ecommerce */}
         {optionKeys.map((key) => (
           <div key={key} className="space-y-2">
             <div className="flex items-baseline gap-2">
@@ -146,7 +158,7 @@ export function VariantsPanel({ product }: Props) {
           </div>
         ))}
 
-        {/* Info de la variante seleccionada */}
+        {/* Info da variante selecionada */}
         {selectedVariant && (
           <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1.5">
             <div className="flex items-center justify-between">
@@ -171,6 +183,50 @@ export function VariantsPanel({ product }: Props) {
               <span className="text-xs text-muted-foreground">EAN</span>
               <span className="text-xs font-mono text-muted-foreground">{selectedVariant.ean}</span>
             </div>
+          </div>
+        )}
+
+        {/* Imagens da variante */}
+        {selectedVariant && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <ImageIcon className="w-3.5 h-3.5 text-muted-foreground" />
+              <span className="text-xs font-medium text-muted-foreground">
+                Imagens da variante
+              </span>
+              {variantImages.length > 0 && (
+                <Badge variant="secondary" className="text-xs">{variantImages.length}</Badge>
+              )}
+            </div>
+            {variantImages.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {variantImages.map((img) => (
+                  <div
+                    key={img.id}
+                    className={cn(
+                      'relative w-16 h-16 rounded-md border overflow-hidden bg-muted',
+                      img.isCover && 'ring-2 ring-foreground ring-offset-1'
+                    )}
+                  >
+                    <img
+                      src={img.url}
+                      alt={img.fileName}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                    {img.isCover && (
+                      <span className="absolute bottom-0 left-0 right-0 text-center text-[9px] bg-foreground text-background py-0.5">
+                        capa
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground italic">Sem imagens para esta variante</p>
+            )}
           </div>
         )}
 

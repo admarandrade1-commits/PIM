@@ -6,7 +6,6 @@ export interface GetProductsResponse {
   total_pages: number;
   has_more:    boolean;
 }
-
 export interface ProductData {
   id:                      string;
   sku:                     string;
@@ -38,39 +37,34 @@ export interface LangDescription {
   title:       string;
   description: string;
 }
-
 export interface Descriptions {
   es:  LangDescription;
   en?: LangDescription;
   fr?: LangDescription;
 }
-
 export interface Media {
   id:        number;
   url:       string;
   fileName:  string;
   isCover:   boolean;
   sortOrder: number;
+  variantId?: number | null;
 }
-
 export enum PricingMode {
   Auto = "auto",
   Manual = "manual",
 }
-
 export enum Status {
   Draft = "draft",
   Active = "active",
   Inactive = "inactive",
 }
-
 export enum StockLevel {
   High = "high",
   Low = "low",
   Medium = "medium",
   None = "none",
 }
-
 export interface SupplierPricing {
   supplier:     string;
   cost:         number;
@@ -80,7 +74,6 @@ export interface SupplierPricing {
   isWinner:     boolean;
   score:        null;
 }
-
 export interface Variant {
   id:               number;
   sku:              string;
@@ -91,8 +84,8 @@ export interface Variant {
   stockLevel:       StockLevel;
   calculatedPrice:  number | null;
   supplierPricing:  SupplierPricing[];
+  media:            Media[];
 }
-
 export interface Options {
   [key: string]: string;
 }
